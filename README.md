@@ -175,23 +175,6 @@ The server runs the whole game. It steps the arena 25 times a second, and client
 
 It runs as a single gevent worker because the arena lives in memory. Don't add workers, each one would be its own arena.
 
-```
-.
-├── snake/
-│   ├── app.py         pages, WebSocket, sign in, stats and looks
-│   ├── game.py        the arena: movement, collisions, bots, bosses and the frame format
-│   ├── progress.py    achievements, daily challenges and unlock rules
-│   ├── accounts.py    the game's own accounts
-│   ├── arcade.py      acid-arcade-db client
-│   ├── static/        client, sounds, styles, font and icons
-│   └── templates/     the page
-├── tests/             unit tests
-├── Dockerfile
-├── setup.sh           build and run with Docker
-├── run.sh             run without Docker
-└── .env.example       every setting
-```
-
 ### Limits
 
 - 300 connections in total and 6 per address, with 3 snakes alive per address and one per account
