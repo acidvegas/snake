@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<!-- snake - Developed by acidvegas in HTML (https://github.com/acidvegas) -->
+<!-- templates/index.html -->
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+	<meta name="apple-mobile-web-app-capable" content="yes">
+	<meta name="mobile-web-app-capable" content="yes">
+	<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+	<meta name="apple-mobile-web-app-title" content="Snake">
+	<meta name="application-name" content="Snake">
+	<meta name="theme-color" content="#0a0f24">
+	<meta name="color-scheme" content="dark">
+	<title>Snake - Free Multiplayer Snake Game Online</title>
+	<meta name="description" content="Free multiplayer snake game in your browser. Eat glowing orbs, cut off other snakes, fight bosses and climb the live top 10. No download, no sign up.">
+	<meta name="robots" content="index, follow, max-image-preview:large">
+	<meta name="author" content="acidvegas">
+	<link rel="canonical" href="{{ url }}">
+	<meta property="og:type" content="website">
+	<meta property="og:site_name" content="Snake">
+	<meta property="og:title" content="Snake - Free Multiplayer Snake Game">
+	<meta property="og:description" content="One giant arena, grow or get eaten. Cut off other snakes, fight bosses and unlock hundreds of looks. Free in your browser.">
+	<meta property="og:url" content="{{ url }}">
+	<meta property="og:image" content="{{ url }}static/og.png?v=2">
+	<meta property="og:image:width" content="1200">
+	<meta property="og:image:height" content="630">
+	<meta property="og:image:alt" content="The word SNAKE over a glowing arena full of colorful snakes with grinning pixel faces">
+	<meta property="og:locale" content="en_US">
+	<meta name="twitter:card" content="summary_large_image">
+	<meta name="twitter:title" content="Snake - Free Multiplayer Snake Game">
+	<meta name="twitter:description" content="One giant arena, grow or get eaten. Cut off other snakes, fight bosses and unlock hundreds of looks. Free in your browser.">
+	<meta name="twitter:image" content="{{ url }}static/og.png?v=2">
+	<meta name="twitter:image:alt" content="The word SNAKE over a glowing arena full of colorful snakes with grinning pixel faces">
+	<script type="application/ld+json">{{ jsonld|safe }}</script>
+	<link rel="icon" href="favicon.ico" sizes="48x48">
+	<link rel="icon" href="static/favicon.svg?v={{ v }}" type="image/svg+xml" sizes="any">
+	<link rel="icon" type="image/png" sizes="192x192" href="static/icon-192.png?v={{ v }}">
+	<link rel="apple-touch-icon" href="static/apple-touch-icon.png?v={{ v }}">
+	<link rel="manifest" href="static/manifest.webmanifest?v={{ v }}">
+	<link rel="stylesheet" href="static/style.css?v={{ v }}">
+</head>
+<body>
+	<noscript><p>Snake is a free real-time multiplayer snake game that runs in the browser. Steer BYTE through one giant arena, eat glowing orbs to grow, boost to cut off other snakes, trap them inside your body, fight bosses and climb the live top 10. It needs JavaScript to play.</p></noscript>
+	<canvas id="view"></canvas>
+	<div id="vignette"></div>
+	<div id="joy" aria-hidden="true"><div id="joy-knob"></div></div>
+
+	<div id="hud" hidden>
+		<div id="stats"><div><span class="lbl">LENGTH</span> <b id="s-len">10</b></div><div><span class="lbl">KILLS</span> <b id="s-kills">0</b></div><div><span class="lbl">RANK</span> <b id="s-rank">-</b></div></div>
+		<button id="boost" type="button">BOOST</button>
+		<button id="mute" type="button">sound on</button>
+	</div>
+	<div id="board"><div class="board-title">TOP 10 <span id="online"></span></div><ol id="top"></ol><div id="crown-line"></div><div id="wanted"></div><div id="raid-line"></div></div>
+	<div id="banner" aria-live="polite"></div>
+	<canvas id="mini" width="300" height="300"></canvas>
+	<div id="toasts" aria-live="polite"></div>
+
+	<div id="menu" class="overlay">
+		<div class="panel">
+			<h1>SNAKE</h1>
+			<div id="who"></div>
+			<input id="name" maxlength="16" placeholder="your name" autocomplete="off" spellcheck="false" aria-label="your name">
+			<button id="play" class="big" type="button">PLAY</button>
+			<div class="menu-grid">
+				<button id="open-profile" class="c-pink" type="button">LOOKS</button>
+				<button id="open-boards" class="c-sky" type="button">STATS</button>
+				<button id="open-challenges" class="c-orange" type="button">CHALLENGES</button>
+				<button id="open-achievements" class="c-purple" type="button">ACHIEVEMENTS</button>
+				<button id="open-howto" class="c-teal" type="button">HOW TO PLAY</button>
+				<button id="open-auth" class="c-ink" type="button" hidden>SIGN IN</button>
+			</div>
+			<div id="playing-now" hidden></div>
+			<div id="login-err" class="err"></div>
+			<a id="credit" href="https://github.com/acidvegas" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>Developed by acidvegas</a>
+		</div>
+	</div>
+
+	<div id="auth" class="overlay" hidden>
+		<div class="panel">
+			<h1 id="auth-title" class="small">SIGN IN</h1>
+			<p class="tag"><span id="auth-shared" hidden>one <a id="auth-arcade" target="_blank" rel="noopener">acid arcade</a> account for every game. </span>signed in players get stats, the leaderboard, daily challenges and unlockable looks</p>
+			<div class="tabs"><button id="tab-login" class="tab on" type="button">SIGN IN</button><button id="tab-signup" class="tab" type="button">SIGN UP</button></div>
+			<form id="auth-form" autocomplete="on">
+				<input id="a-user" name="username" maxlength="16" placeholder="username" autocomplete="username" spellcheck="false" aria-label="username">
+				<input id="a-pass" name="password" type="password" maxlength="128" placeholder="password" autocomplete="current-password" aria-label="password">
+				<div id="captcha-box" hidden>
+					<img id="captcha-img" alt="captcha: type the characters you see">
+					<button id="captcha-new" class="pill" type="button">NEW CODE</button>
+					<input id="a-captcha" maxlength="8" placeholder="code from the picture" autocomplete="off" spellcheck="false" aria-label="captcha code">
+				</div>
+				<button id="auth-go" class="big" type="submit">SIGN IN</button>
+			</form>
+			<div id="auth-err" class="err"></div>
+			<button id="auth-back" class="pill" type="button">BACK</button>
+		</div>
+	</div>
+
+	<div id="profile" class="overlay" hidden>
+		<div class="panel wide">
+			<h1 class="small">LOOKS</h1>
+			<div class="scroll">
+				<p id="p-who" class="tag"></p>
+				<details class="drop" data-slot="color" open><summary>COLOR</summary><div id="colors"></div></details>
+				<div id="p-looks"></div>
+			</div>
+			<div id="p-err" class="err"></div>
+			<button id="profile-back" class="pill" type="button">BACK</button>
+		</div>
+	</div>
+
+	<div id="challenges" class="overlay" hidden>
+		<div class="panel wide">
+			<h1 class="small">CHALLENGES</h1>
+			<div class="scroll">
+				<p id="c-who" class="tag"></p>
+				<ul id="p-challenges" class="checks"></ul>
+			</div>
+			<button id="challenges-back" class="pill" type="button">BACK</button>
+		</div>
+	</div>
+
+	<div id="achievements" class="overlay" hidden>
+		<div class="panel wide">
+			<h1 class="small">ACHIEVEMENTS</h1>
+			<div class="scroll">
+				<p id="a-who" class="tag"></p>
+				<div id="p-achieved"></div>
+			</div>
+			<button id="achievements-back" class="pill" type="button">BACK</button>
+		</div>
+	</div>
+
+	<div id="howto" class="overlay" hidden>
+		<div class="panel wide">
+			<h1 class="small">HOW TO PLAY</h1>
+			<div class="scroll">
+				<p class="help">steer with the mouse or arrow keys / A D · hold click, space or up to boost<br>on a phone: put a thumb down anywhere and drag it like a joystick · boost with the button or a second finger</p>
+				<h2>POWER-UPS</h2>
+				<ul id="powers"></ul>
+				<h2>ARENA</h2>
+				<ul id="arena-help">
+					<li><i>👑</i><span><b>crown</b><small>grab it and it rides on your tail. touch someone's tail to steal it. it slows you down</small></span></li>
+					<li><i>🚓</i><span><b>cops</b><small>show up now and then, three at a time, lights flashing. they hunt players. every cop you kill adds a wanted star, up to 5, and they come after you harder until you die</small></span></li>
+					<li><i>😈</i><span><b>demon</b><small>shows up now and then, kills anything, tops out at 500. the only way to kill it: be longer than it and close your body in a ring with the whole demon inside, a ring of fire</small></span></li>
+					<li><i>🐙</i><span><b>octopus snake</b><small>shows up now and then. one giant face with 8 snakes growing out of it. kill all 8 arms, then get your body in the way of the face</small></span></li>
+					<li><i>🪱</i><span><b>alaskan bull worm</b><small>shows up now and then. length 300, huge and fast. it charges, and only a snake of length 10,000+ can kill it</small></span></li>
+					<li><i>🎯</i><span><b>hunter worm</b><small>shows up when any snake passes length 25,000 and hunts the longest one down. kill it and it's gone for good</small></span></li>
+					<li><i>🐍</i><span><b>the constrictor</b><small>a green snake. at length 400 it starts wrapping rings around smaller snakes, then squeezes them slowly until they pop. it leaves the demon and the other worm bosses alone</small></span></li>
+					<li><i>🚂</i><span><b>the train</b><small>a snake that rides along the edge, dodges whoever gets in its way and only players can kill. leave it alone for about an hour and it goes all the way around the map, eats its own tail and turns into gems. gems make you grow and go faster</small></span></li>
+					<li><i>🕳️</i><span><b>black hole</b><small>opens in the middle once in a while and grows with everything it eats. it pulls you in, and up close only a boost gets you out. ride around it until the ring turns blue, then steer away for a slingshot</small></span></li>
+					<li><i>🎭</i><span><b>two-face</b><small>a face on both ends. it can turn around in an instant, so its tail is never safe</small></span></li>
+					<li><i>☠️</i><span><b>revenge</b><small>whoever killed you is marked on your next life</small></span></li>
+					<li><i>🥷</i><span><b>ninja</b><small>goes after other bosses and sees everything coming. good luck killing it</small></span></li>
+					<li><i>🏃</i><span><b>EV8DOR</b><small>runs and hides, and curls up when cornered</small></span></li>
+					<li><i>⚡</i><span><b>zippy · mud · lag</b><small>one of each: speeds you up, slows you down or messes with your steering. they move every few minutes</small></span></li>
+					<li><i>🔍</i><span><b>zoom in · zoom out</b><small>zones that pull your view in close or push it way out while you're inside</small></span></li>
+					<li><i>🛡️</i><span><b>safe zone</b><small>a small green circle where nothing can kill you. it moves every few minutes</small></span></li>
+					<li><i>🌀</i><span><b>wormhole</b><small>two linked mouths, blue and orange. go in one, come out the other. they move every 3 minutes</small></span></li>
+					<li><i>💣</i><span><b>land mines</b><small>blow off 75% of your length</small></span></li>
+				</ul>
+			</div>
+			<button id="howto-back" class="pill" type="button">BACK</button>
+		</div>
+	</div>
+
+	<div id="boards" class="overlay" hidden>
+		<div class="panel wide">
+			<h1 class="small">STATS</h1>
+			<div class="scroll">
+				<h2>YOUR STATS</h2>
+				<p id="s-who" class="tag"></p>
+				<div id="p-stats" class="statgrid"></div>
+				<h2>LEADERBOARD</h2>
+				<div id="board-tabs" class="tabs"></div>
+				<table id="leaders"></table>
+			</div>
+			<button id="boards-back" class="pill" type="button">BACK</button>
+		</div>
+	</div>
+
+	<div id="player" class="overlay" hidden>
+		<div class="panel wide">
+			<h1 id="pl-name" class="small"></h1>
+			<div class="scroll">
+				<h2>STATS</h2>
+				<div id="pl-stats" class="statgrid"></div>
+				<h2>ACHIEVEMENTS</h2>
+				<div id="pl-achieved"></div>
+			</div>
+			<button id="player-back" class="pill" type="button">BACK</button>
+		</div>
+	</div>
+
+	<div id="dead" class="overlay" hidden>
+		<div class="panel">
+			<h1 class="red">GAME OVER</h1>
+			<p id="dead-by"></p>
+			<div class="deadstats"><div><span class="lbl">LENGTH</span><b id="d-len"></b></div><div><span class="lbl">KILLS</span><b id="d-kills"></b></div><div><span class="lbl">TIME</span><b id="d-life"></b></div></div>
+			<p id="d-saved" class="help"></p>
+			<button id="again" class="big" type="button">PLAY AGAIN</button>
+			<button id="tomenu" class="pill" type="button">MENU</button>
+			<p id="again-hint" class="help"></p>
+		</div>
+	</div>
+
+	<div id="net" hidden>connecting…</div>
+
+	<script src="static/audio.js?v={{ v }}"></script>
+	<script src="static/game.js?v={{ v }}"></script>
+</body>
+</html>

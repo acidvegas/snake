@@ -1,0 +1,40 @@
+<!-- snake - Developed by acidvegas (https://github.com/acidvegas) -->
+<!-- favicon.svg: BYTE biting its own tail -->
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+	<circle cx="50.6" cy="23.8" r="3.0" fill="#2f9e44" stroke="#1d7a33" stroke-width="1"/>
+	<circle cx="52.1" cy="26.8" r="3.3" fill="#31a045"/>
+	<circle cx="53.0" cy="30.0" r="3.5" fill="#32a346"/>
+	<circle cx="53.5" cy="33.3" r="3.8" fill="#34a547"/>
+	<circle cx="53.4" cy="36.7" r="4.0" fill="#35a749" stroke="#1d7a33" stroke-width="1"/>
+	<circle cx="52.8" cy="40.0" r="4.3" fill="#37a94a"/>
+	<circle cx="51.7" cy="43.2" r="4.6" fill="#38ac4b"/>
+	<circle cx="50.1" cy="46.1" r="4.8" fill="#3aae4c"/>
+	<circle cx="48.0" cy="48.8" r="5.1" fill="#3bb04d" stroke="#1d7a33" stroke-width="1"/>
+	<circle cx="45.6" cy="51.1" r="5.3" fill="#3db24e"/>
+	<circle cx="42.9" cy="53.1" r="5.6" fill="#3fb54f"/>
+	<circle cx="39.8" cy="54.5" r="5.8" fill="#40b751"/>
+	<circle cx="36.6" cy="55.5" r="6.1" fill="#42b952" stroke="#1d7a33" stroke-width="1"/>
+	<circle cx="33.3" cy="56.0" r="6.4" fill="#43bc53"/>
+	<circle cx="29.9" cy="55.9" r="6.6" fill="#45be54"/>
+	<circle cx="26.6" cy="55.3" r="6.9" fill="#46c055"/>
+	<circle cx="23.4" cy="54.2" r="7.1" fill="#48c256" stroke="#1d7a33" stroke-width="1"/>
+	<circle cx="20.5" cy="52.7" r="7.4" fill="#49c557"/>
+	<circle cx="17.8" cy="50.6" r="7.7" fill="#4bc758"/>
+	<circle cx="15.4" cy="48.2" r="7.9" fill="#4cc95a"/>
+	<circle cx="13.5" cy="45.5" r="8.2" fill="#4ecc5b" stroke="#1d7a33" stroke-width="1"/>
+	<circle cx="12.0" cy="42.5" r="8.4" fill="#50ce5c"/>
+	<circle cx="11.0" cy="39.2" r="8.7" fill="#51d05d"/>
+	<circle cx="10.5" cy="35.9" r="8.9" fill="#53d25e"/>
+	<circle cx="10.6" cy="32.6" r="9.0" fill="#54d55f" stroke="#1d7a33" stroke-width="1"/>
+	<circle cx="11.2" cy="29.2" r="9.0" fill="#56d760"/>
+	<circle cx="12.2" cy="26.1" r="9.0" fill="#57d962"/>
+	<circle cx="13.8" cy="23.1" r="9.0" fill="#59db63"/>
+	<circle cx="15.8" cy="20.4" r="9.0" fill="#5ade64" stroke="#1d7a33" stroke-width="1"/>
+	<circle cx="18.2" cy="18.0" r="9.0" fill="#5ce065"/>
+	<image x="13" y="0" width="34" height="34" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQAAAAEACAYAAABccqhmAAAD5UlEQVR42u3dUW7DIBBAQW+Ve1c5uXMB0kKMCSwz35VSE/OEpZVzHAAAAAAAAAAAAADAgsISXHZaAvfwqn4sAQgAIACAAAACAAgAIACAAAACAKwv+xTVNFN6p3nBthsz7BMnAEAAAAEABAAQAEAAAAEABABoseqAw8djNQZy+HNDxF77yQkAPAIAAgAIACAAgAAAAgAIAJDHbIMLBnxYY+MkGRhyAgCPAIAAAAIACAAgAIAAAAIACACQwKiJJBN+7LnBJp8YdAIAjwCAAAACAAgAIACAAAACAORxx6BB1ejOiAGfCF/wHWtvXfuva8Oadl19JwDwCAAIACAAgAAAAgAIACAAQB5XhwpuH/opDUj0HiKqHcI4v/R6oqj8B2d7e5J1vXZPjxgOcgIAjwCAAAACAAgAIACAAAACAAgAkEDLBNHUU3+9p6uuTKfVT5iN+IxBN5J1ner+rd3bTgDgEQAQAEAAAAEABAAQAEAAgDzeDQtM/ft+I4YwytfrlWBXv7vd1nWm+7e0350AwCMAIACAAAACAAgAIACAAAB5xDHR0E/3ixszXPEVK34f2dd1xO9Y9l5nJwDwCAAIACAAgAAAAgAIACAAgAAACaSeBIRtN7ZJQEAAAAEABAAQAEAAQAAAAQC281jxn579tVIw69ZxAgAEABAAEABAAAABAAQAEAAgr0fmizs7v8YoChNIWT7Des35nZT+1AkAEABAAAABAAQAEABAAAABAAQAEABAAEAALAEIACAAgAAAAgAIACAAQDZxHEfVu406vwGp/4X4vUBy7k8nAEAAAAEABAAQAEAAAAEABACokua3AUuDSrXDQb/ugy096/807ZiZEwB4BAAEABAAQAAAAQAEABAAQACABN5NOKV4TVjxgk0HbsnUnxMAIACAAAACAAIACAAgAIAAANm1DD1sPxxU0ntg6Ome5LP96QQACAAgAIAAAAIACAAgAIAAwOauDhqkHQ4qLtaAgaFncf3OztcRb76n+z/HZ7R9JzfsWScAQABAACwBCAAgAIAAAAIACAAgAEA2d7xyaKvpwOKidl5Vk4B7fsaIPesEAB4BAAEABAAQAEAAAAEABADIIwZ9zsdTEwaGsD+dAAABAAQAEABAAAABAAQAEADgf7ONohgYYo2NEzn2nRMAeAQABAAQAEAAAAEABAAQAEAAgARWfSmViUHu2RCx135yAgCPAIAAAAIACAAgAIAAAAIA5JH91+mmGfsxgNR4Y4Z94gQACAAgAIAAAAIACAAgAIAAAC3CElxmxMc97AQACAAgAIAAAAIACAAgAIAAAAIAAAAAAAAAAAAAAAA0eQE+BLnJyY75NwAAAABJRU5ErkJggg==" style="image-rendering:pixelated"/>
+	<circle cx="39.5" cy="21.6" r="1.7" fill="#2f9e44" stroke="#1d7a33" stroke-width="0.8"/>
+	<circle cx="42.6" cy="21.2" r="2.2" fill="#2f9e44" stroke="#1d7a33" stroke-width="0.8"/>
+	<circle cx="46" cy="21.4" r="2.6" fill="#2f9e44" stroke="#1d7a33" stroke-width="0.8"/>
+	<circle cx="49" cy="22.6" r="3" fill="#2f9e44" stroke="#1d7a33" stroke-width="0.8"/>
+</svg>

@@ -1,0 +1,10 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Settings, see .env.example
+.env
+
+# Runtime data (database, session key and the run.sh log)
+data/
