@@ -169,20 +169,6 @@ This part is optional. acid-arcade-db is a shared account server for several gam
 
 The defaults are the ones `setup.sh` fills in, and it also joins the container to the `arcade` Docker network. With `run.sh`, set all of them in `.env`. Pick one mode before you open the site, because accounts do not move between the two.
 
-## How it works
-
-The server runs the whole game. It steps the arena 25 times a second, and clients only send their steering angle and boost, so a modified client can't teleport or grow by itself. Each client gets one binary WebSocket frame per tick with only what is near its camera and only what changed. Your own head is predicted in the browser, so steering feels instant on a slow connection.
-
-It runs as a single gevent worker because the arena lives in memory. Don't add workers, each one would be its own arena.
-
-### Limits
-
-- 300 connections in total and 6 per address, with 3 snakes alive per address and one per account
-- About 40 messages a second per client. Extra ones are dropped, and a client that keeps flooding is disconnected
-- Guests can't use the name of an account, so nobody can pass as a signed in player
-
-`/healthz` answers `ok`. Requests from the machine itself also get the tick timings. `?perf` opens the F3 overlay when the page loads.
-
 ## Tests
 
 ```sh
