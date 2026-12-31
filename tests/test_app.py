@@ -741,6 +741,15 @@ class TestBlackHole(unittest.TestCase):
 			self.assertTrue(self.a.pit[0] < math.hypot(*self.a.random_spot(game.ARENA_R * 0.6)) < game.ARENA_R - 300)
 			self.a.kill(s, None, burst=False)
 
+	def test_one_in_three_from_an_ouroboros_is_supermassive(self):
+		for roll, most in ((0.33, game.PIT_OURO), (0.34, game.PIT_MAX)):
+			self.a.pit = None
+			train = self.a.spawn('choo', None, 'train')
+			self.a.ouroboros(train)
+			with mock.patch('game.random.random', return_value=roll):
+				self.a.frenzy()
+			self.assertEqual(self.a.pit_max, most)
+
 	def test_pulls_harder_as_it_grows(self):
 		for size, off, boost, out in ((0, 40, False, False), (0, 40, True, True), (10 ** 6, 40, True, False), (10 ** 6, 450, False, False), (10 ** 6, 450, True, True)): # near a grown one not even a boost helps
 			with self.subTest(size=size, off=off, boost=boost):

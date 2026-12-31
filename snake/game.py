@@ -115,7 +115,8 @@ PIT_STAY     = (180, 300)  # seconds one stays in the middle
 PIT_OPEN     = 8      # seconds it takes to open up, and half that to collapse
 PIT_R        = 90     # radius it starts with
 PIT_MAX      = 900    # and the most it grows to
-PIT_OURO     = 2250   # the most one opened by an ouroboros grows to, it grows that much faster as well
+PIT_OURO     = 2250   # the most a supermassive one grows to, it grows that much faster as well
+PIT_SUPER    = 1 / 3  # chance that one opened by an ouroboros is supermassive
 PIT_FOOD     = 60     # how much the square of its radius grows per length eaten
 PIT_PULL     = (330, 600) # units per second it drags a head in at its rim, when it opens and at full size: more than cruising, and once it has grown more than a boost
 PIT_DRIFT    = 30     # units per second the orbs at the end of its reach drift in, on top of its pull
@@ -1531,7 +1532,7 @@ class Arena:
 			s.feat('ouros')
 			s.ouch.append('ouro')
 			if not self.pit:
-				self.open_pit(PIT_OURO)
+				self.open_pit(PIT_OURO if random.random() < PIT_SUPER else PIT_MAX)
 			self.news = (self.news[0] + 1, f'🐍 OUROBOROS 🐍 {s.name} circled the whole map and bit their own tail')
 
 	def open_pit(self, most: float = PIT_MAX):
@@ -1711,7 +1712,7 @@ class Arena:
 		for o in self.snakes.values(): # a moment to find your feet
 			o.fx['grace'] = self.tick + int(GRACE * TICK_RATE)
 		if not self.pit:
-			self.open_pit(PIT_OURO)
+			self.open_pit(PIT_OURO if random.random() < PIT_SUPER else PIT_MAX)
 		self.news = (self.news[0] + 1, '💎 GEM FRENZY 💎 grab them to grow and go faster, and mind the black hole')
 
 	def lap(self):
