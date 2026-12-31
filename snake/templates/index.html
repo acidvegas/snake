@@ -49,7 +49,15 @@
 	<div id="hud" hidden>
 		<div id="stats"><div><span class="lbl">LENGTH</span> <b id="s-len">10</b></div><div><span class="lbl">KILLS</span> <b id="s-kills">0</b></div><div><span class="lbl">RANK</span> <b id="s-rank">-</b></div></div>
 		<button id="boost" type="button">BOOST</button>
-		<button id="mute" type="button">sound on</button>
+	</div>
+	<div id="sound" hidden><button id="music" type="button">music on</button><button id="mute" type="button">sound on</button></div>
+	<div id="watch" hidden>
+		<button id="w-prev" type="button" aria-label="previous snake">‹</button>
+		<div><small>WATCHING</small><b id="w-name"></b></div>
+		<button id="w-next" type="button" aria-label="next snake">›</button>
+		<button id="w-out" type="button" aria-label="zoom out">−</button>
+		<button id="w-in" type="button" aria-label="zoom in">+</button>
+		<button id="w-exit" type="button">EXIT</button>
 	</div>
 	<div id="board"><div class="board-title">TOP 10 <span id="online"></span></div><ol id="top"></ol><div id="crown-line"></div><div id="wanted"></div><div id="raid-line"></div></div>
 	<div id="banner" aria-live="polite"></div>
@@ -67,6 +75,7 @@
 				<button id="open-boards" class="c-sky" type="button">STATS</button>
 				<button id="open-challenges" class="c-orange" type="button">CHALLENGES</button>
 				<button id="open-achievements" class="c-purple" type="button">ACHIEVEMENTS</button>
+				<button id="open-watch" class="c-coral" type="button">OBSERVE</button>
 				<button id="open-howto" class="c-teal" type="button">HOW TO PLAY</button>
 				<button id="open-auth" class="c-ink" type="button" hidden>SIGN IN</button>
 			</div>
@@ -148,6 +157,7 @@
 					<li><i>🎯</i><span><b>hunter worm</b><small>shows up when any snake passes length 25,000 and hunts the longest one down. kill it and it's gone for good</small></span></li>
 					<li><i>🐍</i><span><b>the constrictor</b><small>a green snake. at length 400 it starts wrapping rings around smaller snakes, then squeezes them slowly until they pop. it leaves the demon and the other worm bosses alone</small></span></li>
 					<li><i>🚂</i><span><b>the train</b><small>a snake that rides along the edge, dodges whoever gets in its way and only players can kill. leave it alone for about an hour and it goes all the way around the map, eats its own tail and turns into gems. gems make you grow and go faster</small></span></li>
+					<li><i>🐔</i><span><b>the chicken</b><small>shows up now and then for about a minute, runs like mad, hurts nobody and hops over you when it is cornered. catch it with your head or your body and it drops a drumstick: faster for an hour or until you die</small></span></li>
 					<li><i>🕳️</i><span><b>black hole</b><small>opens in the middle once in a while and grows with everything it eats. it pulls you in, and up close only a boost gets you out. ride around it until the ring turns blue, then steer away for a slingshot</small></span></li>
 					<li><i>🎭</i><span><b>two-face</b><small>a face on both ends. it can turn around in an instant, so its tail is never safe</small></span></li>
 					<li><i>☠️</i><span><b>revenge</b><small>whoever killed you is marked on your next life</small></span></li>
@@ -156,6 +166,7 @@
 					<li><i>⚡</i><span><b>zippy · mud · lag</b><small>one of each: speeds you up, slows you down or messes with your steering. they move every few minutes</small></span></li>
 					<li><i>🔍</i><span><b>zoom in · zoom out</b><small>zones that pull your view in close or push it way out while you're inside</small></span></li>
 					<li><i>🛡️</i><span><b>safe zone</b><small>a small green circle where nothing can kill you. it moves every few minutes</small></span></li>
+					<li><i>📺</i><span><b>microwave</b><small>scrambles how you look and shrinks you for as long as you stay in it</small></span></li>
 					<li><i>🌀</i><span><b>wormhole</b><small>two linked mouths, blue and orange. go in one, come out the other. they move every 3 minutes</small></span></li>
 					<li><i>💣</i><span><b>land mines</b><small>blow off 75% of your length</small></span></li>
 				</ul>

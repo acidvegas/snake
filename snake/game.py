@@ -35,12 +35,12 @@ MAX_VIEW     = (2560, 1600)
 COLORS       = ('#ff5c8a', '#ffb020', '#ffe14d', '#5ce065', '#3ec7ff', '#6c7bff', '#b16cff', '#ff7ad9', '#2fe0c0', '#ff6b4a', '#9be15d', '#ff9ecf')
 BOT_NAMES    = ('neon', 'glitch', 'pixel', 'vector', 'static', 'sprite', 'cobalt', 'razor', 'vex', 'murk', 'fizz', 'noodle', 'zigzag', 'kilobyte', 'bitrot', 'segfault', 'nullptr', 'overflow', 'daemon', 'kernel', 'chiptune', 'synthwave', 'laser', 'arcade', 'joystick', 'cartridge', 'phosphor', 'scanline', 'vapor', 'ozone', 'hex', 'qbert', 'wormhole', 'lambda', 'packet', 'bytecode', 'sigterm', 'ultraviolet', 'crt', 'modem')
 PERSONAS     = ('grazer', 'grazer', 'hunter', 'coward', 'booster')
-SPECIALS     = {'cop': 3, 'demon': 1, 'ev8dor': 1, 'bullworm': 1, 'huntworm': 1, 'octopus': 1, 'tentacle': 0, 'ninja': 1, 'constrictor': 1, 'twoface': 1, 'train': 1} # how many of each, back a little while after they die
-RAIDS        = {'cop': ((120, 360), (120, 300)), 'demon': ((240, 600), (90, 240)), 'bullworm': ((300, 720), (90, 180)), 'octopus': ((300, 720), (120, 240))} # the hard ones come and go: seconds off, seconds on
-RAID_NEWS    = {'cop': ('🚨 COPS ON THE BOARD 🚨 3 cops are hunting players', 'the cops called it a night'), 'demon': ('😈 DEMON WORM ON THE BOARD 😈 only a longer snake can trap it in a ring of fire', 'the demon went back to hell'), 'bullworm': ('🪱 ALASKAN BULL WORM ON THE BOARD 🪱 only a snake of length 10,000 can take it down', 'the bull worm burrowed away'), 'octopus': ('🐙 OCTOPUS SNAKE ON THE BOARD 🐙 kill all 8 arms, then the big face', 'the octopus snake swam off')}
-KIND_CODE    = {'cop': 2, 'demon': 3, 'constrictor': 4, 'ev8dor': 5, 'train': 6, 'bullworm': 7, 'huntworm': 8, 'octopus': 9, 'tentacle': 10, 'ninja': 11, 'twoface': 12} # sent with a snake's name, 1 for any other bot and 0 for players
+SPECIALS     = {'cop': 3, 'demon': 1, 'ev8dor': 1, 'bullworm': 1, 'huntworm': 1, 'octopus': 1, 'tentacle': 0, 'ninja': 1, 'constrictor': 1, 'twoface': 1, 'train': 1, 'chicken': 1} # how many of each, back a little while after they die
+RAIDS        = {'cop': ((120, 360), (120, 300)), 'demon': ((240, 600), (90, 240)), 'bullworm': ((300, 720), (90, 180)), 'octopus': ((300, 720), (120, 240)), 'chicken': ((420, 840), (45, 75))} # the hard ones come and go: seconds off, seconds on
+RAID_NEWS    = {'cop': ('🚨 COPS ON THE BOARD 🚨 3 cops are hunting players', 'the cops called it a night'), 'demon': ('😈 DEMON WORM ON THE BOARD 😈 only a longer snake can trap it in a ring of fire', 'the demon went back to hell'), 'bullworm': ('🪱 ALASKAN BULL WORM ON THE BOARD 🪱 only a snake of length 10,000 can take it down', 'the bull worm burrowed away'), 'octopus': ('🐙 OCTOPUS SNAKE ON THE BOARD 🐙 kill all 8 arms, then the big face', 'the octopus snake swam off'), 'chicken': ('🐔 THE CHICKEN IS LOOSE 🐔 catch it and you are faster for an hour', 'the chicken got away')}
+KIND_CODE    = {'cop': 2, 'demon': 3, 'constrictor': 4, 'ev8dor': 5, 'train': 6, 'bullworm': 7, 'huntworm': 8, 'octopus': 9, 'tentacle': 10, 'ninja': 11, 'twoface': 12, 'chicken': 13} # sent with a snake's name, 1 for any other bot and 0 for players
 FREE_BOOST   = ('cop', 'demon', 'huntworm', 'tentacle', 'ninja', 'constrictor', 'twoface', 'train')
-KILL_FEATS   = {'cop': 'cops', 'demon': 'demons', 'octopus': 'octos', 'tentacle': 'arms', 'bullworm': 'bulls', 'huntworm': 'hunters', 'ninja': 'ninjas', 'constrictor': 'constrictors', 'twoface': 'twofaces', 'ev8dor': 'ev8dors', 'train': 'trains'} # what killing each special counts toward, see progress.FEATS
+KILL_FEATS   = {'cop': 'cops', 'demon': 'demons', 'octopus': 'octos', 'tentacle': 'arms', 'bullworm': 'bulls', 'huntworm': 'hunters', 'ninja': 'ninjas', 'constrictor': 'constrictors', 'twoface': 'twofaces', 'ev8dor': 'ev8dors', 'train': 'trains', 'chicken': 'chickens'} # what killing each special counts toward, see progress.FEATS
 MAX_STARS    = 5     # wanted level, one star per cop killed this life
 COP_NAMES    = ('Ofc. Donut', 'Sgt. Bacon', 'Deputy Dawg', 'Lt. Badge', 'Ofc. Krupke', 'Sgt. Siren')
 DEMON_MAX    = 500   # the demon never grows past this
@@ -60,38 +60,51 @@ HUNT_FROM    = 25_000 # it shows up while any snake is longer than this, and goe
 OCTO_LEN     = 3000   # what the octopus snake's big face is worth
 OCTO_R       = 150    # its radius, the client has the same (too big for the wire)
 OCTO_SPEED   = 0.35   # how slowly it drifts
+CHICKEN_R    = 20     # the chicken's radius, it never grows
+CHICKEN_SPEED = 520   # units per second, all the time: a good deal faster than a boost
+CHICKEN_LOOK = [0, 0, 0, 22, 0, 0] # it goes up in feathers, the pillow fight burst in progress.py
+HOP          = 0.8    # seconds it flutters over whatever is in the way when it is cornered
+HOP_REST     = 4      # seconds from one hop to the next, the time to catch it
+HOP_SOON     = 8      # it hops with less than this many steps of dodge left to live
 ARMS         = 8
 ARM_LEN      = 400    # length each arm counts as
 ARM_REACH    = 700    # how far from the middle an arm goes
 ARM_PTS      = 28     # body points along an arm
 ARM_SPIN     = 0.004  # radians per tick the arms turn around the face, the client has the same
-MARKED       = ('cop', 'demon', 'bullworm', 'huntworm', 'octopus') # always on the minimap
+MARKED       = ('cop', 'demon', 'bullworm', 'huntworm', 'octopus', 'chicken') # always on the minimap
 BOSSES       = ('demon', 'bullworm', 'huntworm', 'octopus', 'tentacle', 'ninja', 'constrictor', 'twoface') # they fight each other
 WORMS        = ('demon', 'bullworm', 'huntworm', 'octopus', 'tentacle') # the constrictor never goes after these
-NO_FIGHT     = ('cop', 'demon', 'bullworm', 'train') # bosses do not go after these: they cannot hurt them, and the law is left alone
+NO_FIGHT     = ('cop', 'demon', 'bullworm', 'train', 'chicken') # bosses do not go after these: they cannot hurt them, the law is left alone and the chicken is for the others
 GRUDGE       = 2500  # how far a boss with nobody near goes looking for another one
 CROWN_SLOW   = 0.8   # speed while carrying the crown
 CROWN_REACH  = 40    # pickup distance beyond the head radius
-ZONES        = {'zippy': 1.6, 'mud': 0.45, 'lag': 1.0, 'safe': 1.0, 'zoomin': 1.0, 'zoomout': 1.0} # kind -> speed multiplier, lag also delays and wobbles steering, nothing kills a head inside safe
+ZONES        = {'zippy': 1.6, 'mud': 0.45, 'lag': 1.0, 'safe': 1.0, 'zoomin': 1.0, 'zoomout': 1.0, 'microwave': 1.0} # kind -> speed multiplier, lag also delays and wobbles steering, nothing kills a head inside safe, microwave shrinks
 ZONE_ZOOM    = {'zoomin': 1.7, 'zoomout': 0.55} # camera zoom while your head is in one of these
 ZONE_LIFE    = (180, 360) # seconds a zone stays before it moves on (one of each kind at a time, never overlapping)
+MICROWAVE    = 0.04     # share of its length a snake loses per second inside a microwave
 LAG_TICKS    = 10       # steering delay inside a lag zone
 HOLE_LIFE    = 180      # seconds the wormhole pair stays before it moves somewhere else
 HOLE_R       = 70       # how far from the middle of a doorway a head still goes through it, the client has the same
 MINE_COUNT   = 18
 MINE_LOSS    = 0.75     # share of length a mine blows off
-POWERS       = {'magnet': (15, 3), 'speed': (10, 3), 'ghost': (10, 2), 'double': (15, 3), 'shield': (20, 2), 'frenzy': (2, 1), 'lsd': (8, 2), 'rush': (3, 0)} # kind -> (seconds, spawn weight)
+POWERS       = {'magnet': (15, 3), 'speed': (10, 3), 'ghost': (10, 2), 'double': (15, 3), 'shield': (20, 2), 'frenzy': (2, 1), 'lsd': (8, 2), 'rush': (3, 0), 'repel': (10, 2), 'katana': (5, 0.3), 'drumstick': (3600, 0)} # kind -> (seconds, spawn weight)
 POWER_KINDS  = tuple(POWERS)
-POWER_BITS   = {k: 1 << i for i, k in enumerate(POWER_KINDS)}
+POWER_BITS   = {k: 1 << i for i, k in enumerate(POWER_KINDS[:8])} # the katana and the drumstick go in the flags, see head_bytes
+POWER_BITS['repel'] = POWER_BITS.pop('frenzy') # they share one byte on the wire, and nobody draws a frenzy on a snake
+DRUMSTICK    = (1.05, 1.1) # how much faster what the chicken drops makes you, cruising and boosting, the client has the same
+WATCH_ZOOM   = (0.25, 2.5) # how far a spectator can zoom out and in
 POWER_COUNT  = 8    # power-ups lying around the arena at once
 POWER_REACH  = 30   # pickup distance beyond the head radius
 MAGNET_REACH = 150  # orb pickup reach beyond the head radius with a magnet
+REPEL_REACH  = 900  # how far from the head repel pushes orbs away, about a screen
+REPEL_PUSH   = 700  # units per second it pushes the ones right at the head
 GRACE        = 1.5  # seconds a popped shield keeps protecting
 ZOOM_EASE    = 0.8  # seconds for the camera zoom to ease most of the way, the client uses the same
 TRAIN_RING   = ARENA_R - 258 # radius of the lap a grown train rides
 LAP_SCORE    = (math.tau * TRAIN_RING / SEG) ** (1 / 0.82) # length at which its body goes all the way around, see Snake.points
 LAP_TICKS    = 60 * 60 * TICK_RATE # it gets there in an hour at the latest, sooner if it eats well
 OURO_TICKS   = 9 * TICK_RATE # how long the arena holds still while the train eats its own tail, the client's show is as long
+OURO_WIDE    = ARENA_R * 0.7 # a player's own ouroboros counts when the whole loop stays this far from the middle
 GEMS         = 4      # kinds of gem, sent as the colors after COLORS
 GEM_EVERY    = 3      # body points per gem
 GEM_LIFE     = 240    # seconds
@@ -101,24 +114,29 @@ PIT_GAP      = (900, 1800) # seconds between black holes, a good deal longer tha
 PIT_STAY     = (180, 300)  # seconds one stays in the middle
 PIT_OPEN     = 8      # seconds it takes to open up, and half that to collapse
 PIT_R        = 90     # radius it starts with
-PIT_MAX      = 300    # and the most it grows to
-PIT_FOOD     = 20     # how much the square of its radius grows per length eaten
-PIT_PULL     = 330    # units per second it drags a head in at its rim: more than cruising, just less than a boost
-PIT_CLEAR    = 1700   # its reach at full size, nothing spawns inside
+PIT_MAX      = 900    # and the most it grows to
+PIT_OURO     = 2250   # the most one opened by an ouroboros grows to, it grows that much faster as well
+PIT_FOOD     = 60     # how much the square of its radius grows per length eaten
+PIT_PULL     = (330, 600) # units per second it drags a head in at its rim, when it opens and at full size: more than cruising, and once it has grown more than a boost
+PIT_DRIFT    = 30     # units per second the orbs at the end of its reach drift in, on top of its pull
+PIT_CLEAR    = 2350   # its reach at full size, nothing spawns inside
 PIT_SPIN     = 0.6    # share of its reach in which riding around it charges the slingshot, the client has the same
 PIT_FREE     = ('demon', 'train', 'bullworm', 'octopus', 'tentacle') # too heavy to care
+PARTY_GAP    = (420, 1080) # seconds between parties
+PARTY_STAY   = (25, 40)    # seconds one lasts
 SLING        = 1.8    # speed of a slingshot, the client has the same
 SLING_FROM   = 1.5    # radians to ride around it before it flings you, the client has the same
 Q            = 4    # positions go over the wire as int16 in quarter units
 
 # binary frame layout, little endian (decoded by static/game.js)
-F_HEAD   = struct.Struct('<BIHB')        # type 1, tick, zoom * 10000, flags (1 me, 2 cam, 4 json extras), then me or cam, then the extras (u32 length + json), snakes, gone, orbs added, orbs removed, orbs eaten
+F_HEAD   = struct.Struct('<BIHB')        # type 1, tick, zoom * 10000, flags (1 me, 2 cam, 4 json extras), then me or cam, then the extras (u32 length + json), snakes, gone, orbs added, orbs removed, orbs eaten, orbs moved
 F_ME     = struct.Struct('<IIH')         # my snake id, length, kills
 F_CAM    = struct.Struct('<hh')          # spectator camera
-F_SNAKE  = struct.Struct('<IhhHIBBHBB')  # id, x, y (quarter units), angle (u16 turn), length, radius * 4, flags (1 boost, 2 eating, 4 slingshot), points, tail frac * 255, power-up bits
+F_SNAKE  = struct.Struct('<IhhHIBBHBB')  # id, x, y (quarter units), angle (u16 turn), length, radius * 4, flags (1 boost, 2 eating, 4 slingshot, 8 katana, 16 drumstick), points, tail frac * 255, power-up bits
 F_PTS    = struct.Struct('<BH')          # point mode (0 none, 1 full, 2 delta, 3 full wide), count
 F_ORB    = struct.Struct('<IhhHB')       # id, x, y, value * 100, color
 F_EAT    = struct.Struct('<II')          # orb id, snake id (0 the black hole)
+F_MOVE   = struct.Struct('<Ihh')         # orb id, x, y
 U16      = struct.Struct('<H')
 U32      = struct.Struct('<I')
 I16x2    = struct.Struct('<hh')
@@ -192,7 +210,7 @@ class Snake:
 		self.nemesis   = None  # player: id of the snake that killed them last life
 		self.stars     = 0     # player: wanted level
 		self.feats     = {}    # progress.FEATS column -> count this life
-		self.flip_at   = 0     # Two-Face: tick it may turn itself around again
+		self.flip_at   = 0     # Two-Face: tick it may turn itself around again, the chicken: tick it may hop again
 		self.bbox      = (x, y, x, y)
 		self.target    = None # bot: orb id it is heading for
 		self.think_at  = 0
@@ -230,17 +248,17 @@ class Snake:
 	def points(self) -> int:
 		'''Body points this length should have.'''
 
-		return 4 if self.persona == 'octopus' else min(MAX_POINTS, int(6 + self.score ** 0.82))
+		return 4 if self.persona in ('octopus', 'chicken') else min(MAX_POINTS, int(6 + self.score ** 0.82))
 
 	def radius(self) -> float:
 		'''Body radius, grows with length.'''
 
-		return BULL_R if self.persona == 'bullworm' else OCTO_R if self.persona == 'octopus' else 8 + min(28, self.score ** 0.5 * 0.42)
+		return BULL_R if self.persona == 'bullworm' else OCTO_R if self.persona == 'octopus' else CHICKEN_R if self.persona == 'chicken' else 8 + min(28, self.score ** 0.5 * 0.42)
 
 	def turn_rate(self) -> float:
 		'''Radians per second, big snakes turn wider.'''
 
-		return 5.2 / (1 + (self.radius() - 8) / 12) * (2.5 if self.squeeze or self.strike else 1) # a constrictor at work bends tighter
+		return 5.2 / (1 + (self.radius() - 8) / 12) * (2.5 if self.squeeze or self.strike else 4 if self.persona == 'chicken' else 1) # a constrictor at work bends tighter
 
 
 class Client:
@@ -253,6 +271,7 @@ class Client:
 		self.snakes = {} # snake id -> seq last sent
 		self.meta   = set()
 		self.orbs   = set()
+		self.seen   = 0 # tick of the last frame
 		self.fresh  = True
 		self.hold   = 0 # tick until which the camera stays where the player died
 		self.zoom   = 1.0
@@ -267,6 +286,9 @@ class Client:
 		self.hver   = -1
 		self.nemesis = None # snake id that killed this player last
 		self.marks  = None # (revenge target, wanted stars) last sent
+		self.watch  = None # observe mode: snake id to follow, 0 for the leader, None while not observing
+		self.wide   = 1.0  # observe mode: the spectator's own zoom, on top of the one for the snake they follow
+		self.wsent  = None # observe mode: snake id last sent as the one being followed
 
 
 class Arena:
@@ -277,6 +299,7 @@ class Arena:
 		self.snakes    = {}
 		self.orbs      = {} # id -> [x, y, value, color index, expires tick or 0]
 		self.orb_cells = {}
+		self.moved     = {} # orb id -> tick it was last pushed or pulled along
 		self.next_id   = 1
 		self.next_orb  = 1
 		self.grid      = {} # collision cell -> {(snake id, point seq): (snake, x, y)}, kept up to date as points come and go
@@ -290,6 +313,7 @@ class Arena:
 		self.fallen    = {} # player snake id -> its snake, until its client picks up the death
 		self.events    = []
 		self.deaths    = [] # this tick: (x, y, color index, burst style) of snakes with a death burst cosmetic
+		self.sucked    = [] # this tick: ids of the snakes the black hole swallowed
 		self.powers    = {} # id -> [x, y, kind]
 		self.cache     = {} # per tick: snake id -> encoded head record, ('b', id) -> encoded full body
 		self.players   = 0
@@ -314,8 +338,11 @@ class Arena:
 		self.gem_count = 0
 		self.pit       = None    # the black hole in the middle: [radius, reach, pull], None while there is none
 		self.pit_mass  = 0.0     # length it has eaten
+		self.pit_max   = PIT_MAX # the most this one grows to
+		self.pit_clear = PIT_CLEAR # nothing spawns this close to it
 		self.pit_from  = int(random.uniform(*PIT_GAP) * TICK_RATE) # tick it opens
 		self.pit_until = 0       # tick it is gone again
+		self.party     = [False, int(random.uniform(*PARTY_GAP) * TICK_RATE)] # [on, tick it flips]
 		self.hunting   = None    # snake id the hunter worm is after
 		self.hunt_spent = None   # target whose hunter was killed: no second one comes for them
 		for _ in range(NATURAL_ORBS):
@@ -401,7 +428,9 @@ class Arena:
 		if s.squeeze: # wound around its prey, nothing makes it let go
 			s.want, s.boost = want, boost
 			return
-		if s.persona in ('ninja', 'constrictor', 'train'):
+		if s.persona == 'chicken' and s.ghost: # in the air, straight on
+			return
+		if s.persona in ('ninja', 'constrictor', 'train', 'chicken'):
 			s.want, s.boost = self.dodge(s, want, boost)
 			return
 		# avoid bodies ahead: probe straight, left and right
@@ -444,7 +473,7 @@ class Arena:
 
 		best = None
 		for o in self.near_heads(s.x, s.y, 4):
-			if o is s or not o.alive or o.persona in ('demon', 'train', 'bullworm'):
+			if o is s or not o.alive or o.persona in ('demon', 'train', 'bullworm', 'chicken'):
 				continue
 			d = math.hypot(o.x - s.x, o.y - s.y)
 			w = d * (0.6 if o.persona in BOSSES else 1)
@@ -502,12 +531,14 @@ class Arena:
 	def dodge(self, s: Snake, want: float, hunting: bool = False) -> tuple:
 		'''The ninja's brain, the Constrictor has it too: play out a second and a half of each heading, slow and boosting, against every body around and where every
 		head is going, then take the one that lives longest with the most room left to get out. With nothing near it just goes where it wants. A hunter boosts, holds its line harder and doesn't mind
-		getting close to heads. The train has it as well, but only players can hurt it so it looks at nothing else.'''
+		getting close to heads. The train has it as well, but only players can hurt it so it looks at nothing else. The chicken
+		has only the one speed, and hops over what it can't get around.'''
 
-		reach = 7
+		chick = s.persona == 'chicken'
+		reach = 11 if chick else 7 # it covers more ground
 		size  = GRID / 2
 		train = s.persona == 'train'
-		fear  = lambda o: o is not s and not o.ghost and not (train and o.persona)
+		fear  = lambda o: o is not s and not o.ghost and o.persona != 'chicken' and not (train and o.persona)
 		cx, cy = int(s.x // GRID), int(s.y // GRID)
 		taken = set() # half size cells it would die in
 		close = set() # and the ones uncomfortably near that
@@ -526,7 +557,7 @@ class Arena:
 									taken.add((ix, iy))
 								elif d < m * m:
 									close.add((ix, iy))
-		for x, y in self.mines.values() if not train else ():
+		for x, y in self.mines.values() if not train and not chick else ():
 			if abs(x - s.x) < 450 and abs(y - s.y) < 450:
 				m = s.r + 40
 				for ix in range(int((x - m) // size), int((x + m) // size) + 1):
@@ -539,12 +570,12 @@ class Arena:
 			return want, hunting
 		if not taken and not heads and not octo and s.x * s.x + s.y * s.y < (ARENA_R - 600) ** 2:
 			return want, hunting
-		slow  = [z for z in self.zones if not train and z[4] in ('mud', 'lag')]
+		slow  = [z for z in self.zones if not train and not chick and z[4] in ('mud', 'lag', 'microwave')]
 		turn  = s.turn_rate() * DT * 2
 		best  = None
 		lived = 0
-		for boost in (True, False) if hunting else (False, True):
-			step = (BOOST_SPEED * (STRIKE if s.strike else 1) if boost else SPEED) * DT * 2
+		for boost in (True, False) if hunting else (False,) if chick else (False, True):
+			step = (CHICKEN_SPEED if chick else BOOST_SPEED * (STRIKE if s.strike else 1) if boost else SPEED) * DT * 2
 			for off in NINJA_TURNS:
 				aim, x, y, a = want + off, s.x, s.y, s.ang
 				room = 260.0 # closest it gets to any head on the way
@@ -584,6 +615,10 @@ class Arena:
 					best = (score, aim, boost)
 				if score > 2800: # where it was going is wide open
 					return best[1], best[2]
+		if chick and lived < HOP_SOON and self.tick >= s.flip_at:
+			s.fx['ghost'] = self.tick + int(HOP * TICK_RATE)
+			s.flip_at     = self.tick + HOP_REST * TICK_RATE
+			return best[1], False
 		if lived < 5: # nowhere to go: turn hard away from the closest body
 			pts = [(x, y) for gx in range(cx - 2, cx + 3) for gy in range(cy - 2, cy + 3) for o, x, y in self.grid.get((gx, gy), {}).values() if fear(o)]
 			if pts:
@@ -704,6 +739,18 @@ class Arena:
 		if d < 380 and s.score >= 60:
 			return s.ang + 2.5, False # hard turn every tick: a tight defensive coil
 		return math.atan2(s.y - o.y, s.x - o.x) + random.uniform(-0.2, 0.2), d < 260 and s.score > 30
+
+	def think_chicken(self, s: Snake):
+		'''The chicken: run away from every head around, and otherwise all over the place.'''
+
+		dx = dy = 0.0
+		for o in self.near_heads(s.x, s.y, 3):
+			d = math.hypot(s.x - o.x, s.y - o.y)
+			if o is not s and 0 < d < 750:
+				w   = (2 if o.persona is None else 1) / (d * d)
+				dx += (s.x - o.x) * w
+				dy += (s.y - o.y) * w
+		return (math.atan2(dy, dx) if dx or dy else s.want) + random.uniform(-0.3, 0.3), False
 
 	def think_constrictor(self, s: Snake):
 		'''The Constrictor: once it is long enough, race a ring around a smaller snake, then wind the ring in slowly until there is no room left. It leaves the worm bosses alone.'''
@@ -909,7 +956,7 @@ class Arena:
 			return self.octo
 		skip = tuple(o for o in self.snakes.values() if o.id == s.prey) if s.persona == 'constrictor' and s.squeeze else () # the snake a constrictor is crushing can't hurt it
 		for o in self.near_heads(s.x, s.y, 1) if s is not self.octo else (): # only a body stops the octopus, not a head
-			if o is s or o in skip or not o.alive or o.ghost or (s.host is not None and o.host == s.host) or (train and o.persona):
+			if o is s or o in skip or not o.alive or o.ghost or (s.host is not None and o.host == s.host) or (train and o.persona) or o.persona == 'chicken': # the chicken hurts nobody
 				continue
 			if (o.x - s.x) ** 2 + (o.y - s.y) ** 2 < (r + o.r) ** 2 * 0.8:
 				if o.score >= s.score or o.persona == 'demon' or (o.persona == 'bullworm' and s.score < BULL_KILL): # longer survives, equal both die, the demon always wins, and the bull worm unless you're huge
@@ -924,22 +971,23 @@ class Arena:
 				cell = grid.get((gx, gy))
 				if cell:
 					for o, bx, by in cell.values():
-						if o is not s and (bx - x) ** 2 + (by - y) ** 2 < ((r + o.r) * 0.78) ** 2 and not o.ghost and o not in skip and (s.host is None or o.host != s.host) and not (train and o.persona):
+						if o is not s and (bx - x) ** 2 + (by - y) ** 2 < ((r + o.r) * 0.78) ** 2 and not o.ghost and o not in skip and (s.host is None or o.host != s.host) and not (train and o.persona) and o.persona != 'chicken':
 							return o
 		return None
 
 	def eat(self, s: Snake):
 		'''Swallow the orbs around a head.'''
 
-		if s.host is not None: # the octopus and its arms don't eat or pick things up
+		if s.host is not None or s.persona == 'chicken': # the octopus, its arms and the chicken don't eat or pick things up
 			return
+		repel = 'repel' in s.fx
 		r     = s.r
 		reach = r + (MAGNET_REACH if 'magnet' in s.fx else 22)
 		mult  = 2 if 'double' in s.fx else 1
 		x, y  = s.x, s.y
 		r2    = reach * reach
 		orbs  = self.orbs
-		for gx in range(int((x - reach) // ORB_GRID), int((x + reach) // ORB_GRID) + 1):
+		for gx in range(int((x - reach) // ORB_GRID), int((x + reach) // ORB_GRID) + 1) if not repel else (): # they get out of its way
 			for gy in range(int((y - reach) // ORB_GRID), int((y + reach) // ORB_GRID) + 1):
 				cell = self.orb_cells.get((gx, gy))
 				if not cell:
@@ -1025,6 +1073,8 @@ class Arena:
 			return 'Two-Face'
 		if persona == 'train':
 			return 'The Train'
+		if persona == 'chicken':
+			return 'THE CHICKEN'
 		used = {s.name for s in self.snakes.values()}
 		return next((n for n in COP_NAMES if n not in used), f'Ofc. {random.randint(10, 99)}')
 
@@ -1118,6 +1168,12 @@ class Arena:
 			self.fallen[s.id] = s
 			if self.on_death:
 				self.on_death(s)
+		if s.persona == 'chicken' and self.raids['chicken'][0]: # one chance per visit
+			self.raid('chicken', False)
+			if killer:
+				self.powers[self.next_pow] = [s.x, s.y, 'drumstick']
+				self.next_pow += 1
+			self.news = (self.news[0], f'🍗 {killer.name} caught the chicken! 🍗' if killer else 'the black hole ate the chicken')
 
 	def leave(self, sid: int):
 		'''A player disconnected.'''
@@ -1140,6 +1196,8 @@ class Arena:
 
 		best = None
 		for p in self.powers.values():
+			if p[2] in ('repel', 'drumstick'): # bad for them, or for whoever caught the chicken
+				continue
 			d = (p[0] - s.x) ** 2 + (p[1] - s.y) ** 2
 			if d < reach * reach and (best is None or d < best[0]) and self.reachable(s, p[0], p[1]):
 				best = (d, p)
@@ -1172,22 +1230,76 @@ class Arena:
 				if math.hypot(x, y) < ARENA_R - 30:
 					self.add_orb(x, y, random.choice((2, 2, 3, 4)), (color + i) % len(COLORS), ORB_LIFE)
 
+	def slice(self, s: Snake, o: Snake):
+		'''A katana goes through a body: everything behind the cut turns into orbs. It cuts once, and the snake it cut lives on.'''
+
+		del s.fx['katana']
+		s.fx['grace'] = self.tick + int(GRACE * TICK_RATE)
+		cut   = min(range(len(o.body)), key=lambda i: (o.body[i][0] - s.x) ** 2 + (o.body[i][1] - s.y) ** 2)
+		score = min(o.score, max(START_SCORE, max(0, cut - 6) ** (1 / 0.82))) # the length whose body ends there, see Snake.points
+		lost  = o.score - score
+		o.score = score
+		pts   = []
+		while len(o.body) > o.points() + 1:
+			x, y = o.body.pop()
+			self.grid_drop(o, o.seq - len(o.body), x, y)
+			pts.append((x, y))
+		pts   = pts[::max(1, len(pts) // 160)]
+		color = COLORS.index(o.color) if o.color in COLORS else 0
+		for x, y in pts:
+			x += random.uniform(-o.r, o.r) * 0.8
+			y += random.uniform(-o.r, o.r) * 0.8
+			if math.hypot(x, y) < ARENA_R - 20:
+				self.add_orb(x, y, round(lost * 0.8 / len(pts), 2), color, ORB_LIFE + random.uniform(0, 30))
+		s.feat('slices')
+		s.ouch.append('slice:' + o.name)
+		o.ouch.append('sliced:' + s.name)
+
 	def remove_orb(self, oid: int):
 		'''Take an orb out of the arena.'''
 
 		o = self.orbs.pop(oid, None)
+		self.moved.pop(oid, None)
 		if o:
 			cell = self.orb_cells.get((int(o[0] // ORB_GRID), int(o[1] // ORB_GRID)))
 			if cell:
 				cell.discard(oid)
 
+	def move_orb(self, oid: int, x: float, y: float):
+		'''Put an orb somewhere else, never past the edge.'''
+
+		o    = self.orbs[oid]
+		d    = math.hypot(x, y)
+		k    = min(1, (ARENA_R - 40) / d) if d else 1
+		was  = (int(o[0] // ORB_GRID), int(o[1] // ORB_GRID))
+		o[0], o[1] = x * k, y * k
+		cell = (int(o[0] // ORB_GRID), int(o[1] // ORB_GRID))
+		if cell != was:
+			self.orb_cells[was].discard(oid)
+			self.orb_cells.setdefault(cell, set()).add(oid)
+		self.moved[oid] = self.tick
+
+	def repel(self, s: Snake, dt: float):
+		'''The opposite of a magnet: push every orb around a head away from it.'''
+
+		x, y = s.x, s.y
+		n    = REPEL_REACH // ORB_GRID + 1
+		cx, cy = int(x // ORB_GRID), int(y // ORB_GRID)
+		for oid in [i for gx in range(cx - n, cx + n + 1) for gy in range(cy - n, cy + n + 1) for i in self.orb_cells.get((gx, gy), ())]:
+			o = self.orbs[oid]
+			d = math.hypot(o[0] - x, o[1] - y)
+			if 0 < d < REPEL_REACH:
+				k = 1 + REPEL_PUSH * (1 - d / REPEL_REACH) * dt / d
+				self.move_orb(oid, x + (o[0] - x) * k, y + (o[1] - y) * k)
+
 	def spawn(self, name: str, color: str, persona: str = None, uid: int = None) -> Snake:
 		'''Place a new snake somewhere quiet.'''
 
 		best = None
+		far  = max(ARENA_R * 0.75, self.pit_clear + 450) if self.pit else ARENA_R * 0.75
 		for _ in range(25):
 			a = random.uniform(0, math.tau)
-			d = math.sqrt(random.uniform(((PIT_CLEAR + 200) / (ARENA_R * 0.75)) ** 2 if self.pit else 0, 1)) * ARENA_R * 0.75
+			d = math.sqrt(random.uniform(((self.pit_clear + 200) / far) ** 2 if self.pit else 0, 1)) * far
 			x, y = math.cos(a) * d, math.sin(a) * d
 			near = min((math.hypot(s.x - x, s.y - y) for s in self.snakes.values()), default=9999)
 			for (bx, by, bx2, by2) in (s.bbox for s in self.snakes.values() if s.persona != 'train'): # a grown train is around everything
@@ -1201,12 +1313,13 @@ class Arena:
 			x, y = math.cos(a) * (ARENA_R - 180), math.sin(a) * (ARENA_R - 180)
 		sid = self.next_id
 		self.next_id += 1
-		color = {'cop': '#3ec7ff', 'demon': '#ff6b4a', 'constrictor': '#5ce065', 'ev8dor': '#2fe0c0', 'bullworm': '#ff9ecf', 'huntworm': '#ffb020', 'octopus': '#ffe14d', 'ninja': '#1c1c2a', 'twoface': '#f2efe6'}.get(persona) or color or random.choice(COLORS)
-		s = Snake(sid, name, color, x, y, math.atan2(y, x) + math.pi / 2 if persona == 'train' else math.atan2(-y, -x) + random.uniform(-1, 1), persona, uid)
+		color = {'cop': '#3ec7ff', 'demon': '#ff6b4a', 'constrictor': '#5ce065', 'ev8dor': '#2fe0c0', 'bullworm': '#ff9ecf', 'huntworm': '#ffb020', 'octopus': '#ffe14d', 'ninja': '#1c1c2a', 'twoface': '#f2efe6', 'chicken': '#f4f6fb'}.get(persona) or color or random.choice(COLORS)
+		s = Snake(sid, name, color, x, y, math.atan2(y, x) + math.pi / 2 if persona == 'train' or (self.pit and self.pit_max > PIT_MAX) else math.atan2(-y, -x) + random.uniform(-1, 1), persona, uid)
 		if persona:
-			s.score = float({'cop': 70, 'demon': 220, 'ev8dor': random.uniform(30, 90), 'bullworm': BULL_LEN, 'huntworm': HUNT_LEN, 'octopus': OCTO_LEN, 'ninja': 80, 'constrictor': 300, 'twoface': 250, 'train': START_SCORE}.get(persona) or random.choice((START_SCORE, START_SCORE, random.uniform(15, 60), random.uniform(40, 220))))
+			s.score = float({'cop': 70, 'demon': 220, 'ev8dor': random.uniform(30, 90), 'bullworm': BULL_LEN, 'huntworm': HUNT_LEN, 'octopus': OCTO_LEN, 'ninja': 80, 'constrictor': 300, 'twoface': 250, 'train': START_SCORE, 'chicken': START_SCORE}.get(persona) or random.choice((START_SCORE, START_SCORE, random.uniform(15, 60), random.uniform(40, 220))))
 			s.best  = int(s.score)
 			s.since = self.tick
+			s.look  = CHICKEN_LOOK if persona == 'chicken' else None
 			s.body.clear()
 			for i in range(4): # the rest grows out behind it as it moves, so a long one never lands on top of anybody
 				s.body.append((x - math.cos(s.ang) * SEG * (i + 1), y - math.sin(s.ang) * SEG * (i + 1)))
@@ -1400,11 +1513,34 @@ class Arena:
 			self.special_gates = [g for g in self.special_gates if g[1] != kind]
 		self.news = (self.news[0] + 1, RAID_NEWS[kind][0 if on else 1])
 
-	def open_pit(self):
+	def throw_party(self, on: bool):
+		'''Start or end party mode. It is all for show, the clients draw it.'''
+
+		self.party = [on, self.tick + int(random.uniform(*(PARTY_STAY if on else PARTY_GAP)) * TICK_RATE)]
+		self.news  = (self.news[0] + 1, '🪩 PARTY MODE 🪩 everybody dance' if on else 'the party is over')
+
+	def full_circle(self):
+		'''Spot a player so long that their body goes all the way around the arena and meets itself: an ouroboros of their own, once per life. It opens the black hole.'''
+
+		for s in list(self.snakes.values()):
+			if s.persona or 'ouros' in s.feats or len(s.body) * SEG < math.tau * OURO_WIDE:
+				continue
+			ring = self.closed_ring(s, 0, 0, s.r * 2.5)
+			if not ring or min(math.hypot(x, y) for x, y in ring) < OURO_WIDE:
+				continue
+			s.feat('ouros')
+			s.ouch.append('ouro')
+			if not self.pit:
+				self.open_pit(PIT_OURO)
+			self.news = (self.news[0] + 1, f'🐍 OUROBOROS 🐍 {s.name} circled the whole map and bit their own tail')
+
+	def open_pit(self, most: float = PIT_MAX):
 		'''Tear open the black hole in the middle and clear the way for it.'''
 
 		self.pit       = [0, 0, 0]
 		self.pit_mass  = 0.0
+		self.pit_max   = most
+		self.pit_clear = PIT_CLEAR
 		self.pit_from  = self.tick
 		self.pit_until = self.tick + int(random.uniform(*PIT_STAY) * TICK_RATE)
 		self.zones     = [z for z in self.zones if math.hypot(z[1], z[2]) > z[3] + PIT_CLEAR * 0.65]
@@ -1421,24 +1557,35 @@ class Arena:
 			self.pit_from = self.tick + int(random.uniform(*PIT_GAP) * TICK_RATE)
 			self.news     = (self.news[0] + 1, 'the black hole collapsed')
 			return
-		size = min(PIT_MAX, math.sqrt(PIT_R ** 2 + self.pit_mass * PIT_FOOD))
+		size = min(self.pit_max, math.sqrt(PIT_R ** 2 + self.pit_mass * PIT_FOOD * (self.pit_max / PIT_MAX) ** 2))
 		wide = min(1, (self.tick - self.pit_from) / (PIT_OPEN * TICK_RATE), (self.pit_until - self.tick) * 2 / (PIT_OPEN * TICK_RATE))
-		self.pit = [round(size * wide), round((500 + size * 4) * wide), round(PIT_PULL * wide)]
+		pull = PIT_PULL[0] + (PIT_PULL[1] - PIT_PULL[0]) * min(1, (size - PIT_R) / (PIT_MAX - PIT_R))
+		self.pit = [round(size * wide), round(max(min(590 + size * 3, PIT_CLEAR), size * 1.65) * wide), round(pull * wide)]
+		self.pit_clear = max(PIT_CLEAR, size * 1.4)
+		if any(math.hypot(z[1], z[2]) < self.pit[0] for z in self.zones): # it has grown over them
+			self.zones = [z for z in self.zones if math.hypot(z[1], z[2]) >= self.pit[0]]
+			self.zver += 1
+		if self.hole and min(math.hypot(*self.hole[:2]), math.hypot(*self.hole[2:4])) < self.pit[0]:
+			self.hole[4] = min(self.hole[4], self.tick)
 		rim  = self.pit[0] * 1.3
-		far  = self.pit[1] * PIT_SPIN
+		far  = self.pit[1]
 		n    = int(far // ORB_GRID) + 1
-		near = [(self.orbs[oid], oid) for gx in range(-n, n) for gy in range(-n, n) for oid in self.orb_cells.get((gx, gy), ())]
-		took = {oid for o, oid in near if math.hypot(o[0], o[1]) < rim}
-		loose = [oid for o, oid in near if rim <= math.hypot(o[0], o[1]) < far]
-		if loose: # and one from farther out
-			took.add(random.choice(loose))
-		for oid in took:
-			self.pit_mass += self.orbs[oid][2]
-			self.events.append((oid, 0))
-			self.remove_orb(oid)
+		for oid in [i for gx in range(-n, n) for gy in range(-n, n) for i in self.orb_cells.get((gx, gy), ())]:
+			o = self.orbs[oid]
+			d = math.hypot(o[0], o[1])
+			if d >= far:
+				continue
+			step = (PIT_DRIFT + self.pit[2] * min(1, (far - d) / (far - rim)) ** 3) * 5 * DT if far > rim else 0
+			if d - step < rim:
+				self.pit_mass += o[2]
+				self.events.append((oid, 0))
+				self.remove_orb(oid)
+			else: # winding inward
+				a = math.atan2(o[1], o[0]) + step * 0.7 / d
+				self.move_orb(oid, math.cos(a) * (d - step), math.sin(a) * (d - step))
 		self.powers = {i: p for i, p in self.powers.items() if math.hypot(p[0], p[1]) > rim}
 		self.mines  = {i: m for i, m in self.mines.items() if math.hypot(*m) > rim}
-		if self.crown_pos and math.hypot(*self.crown_pos) < self.pit[1]:
+		if self.crown_pos and math.hypot(*self.crown_pos) < min(self.pit[1], self.pit_clear):
 			self.crown_pos = self.random_spot(ARENA_R * 0.6)
 			self.cver     += 1
 
@@ -1469,7 +1616,7 @@ class Arena:
 		'''Bots steer around the black hole, all but the careless ones.'''
 
 		d = math.hypot(s.x, s.y)
-		if d < self.pit[1] * PIT_SPIN and s.id % 6 and s.persona not in PIT_FREE:
+		if d < self.pit[1] * PIT_SPIN and (s.id % 6 or s.persona == 'chicken') and s.persona not in PIT_FREE:
 			a       = math.atan2(s.y, s.x)
 			s.want  = a + (0.7 if angle_diff(a, s.ang) > 0 else -0.7)
 			s.boost = d < self.pit[1] * 0.45
@@ -1478,7 +1625,7 @@ class Arena:
 		'''Everything whose head is over the rim is gone, and the black hole is bigger for it. A shield gets you flung back out, once.'''
 
 		for s in list(self.snakes.values()):
-			if s.persona in PIT_FREE or 'grace' in s.fx or math.hypot(s.x, s.y) >= self.pit[0] * 0.6:
+			if s.persona in PIT_FREE or 'grace' in s.fx or math.hypot(s.x, s.y) >= max(self.pit[0] * 0.6, self.pit[0] - 360): # not a long drift through the dark of a huge one
 				continue
 			if 'shield' in s.fx:
 				del s.fx['shield']
@@ -1488,14 +1635,17 @@ class Arena:
 				s.ouch.append('spat')
 				continue
 			self.pit_mass += s.score
+			self.sucked.append(s.id)
 			self.kill(s, None, burst=False)
 			s.killer = 'the black hole'
 
 	def random_spot(self, reach: float) -> tuple:
 		'''A random point within reach of the middle.'''
 
+		if self.pit:
+			reach = max(reach, self.pit_clear + 250)
 		a = random.uniform(0, math.tau)
-		d = math.sqrt(random.uniform((PIT_CLEAR / reach) ** 2 if self.pit else 0, 1)) * reach
+		d = math.sqrt(random.uniform((self.pit_clear / reach) ** 2 if self.pit else 0, 1)) * reach
 		return (math.cos(a) * d, math.sin(a) * d)
 
 	def spawn_mine(self):
@@ -1529,7 +1679,7 @@ class Arena:
 
 		if s.host is not None: # the edge turns the octopus too, and its face is safe while it has arms
 			return k is False or (s is self.octo and any(o.persona == 'tentacle' for o in self.snakes.values()))
-		return (s.persona == 'train' and k is False) or (s.persona == 'bullworm' and (k is False or k.score < BULL_KILL))
+		return (s.persona in ('train', 'chicken') and k is False) or (s.persona == 'bullworm' and (k is False or k.score < BULL_KILL))
 
 	def caught(self, s: Snake) -> bool:
 		'''True when the train has gone all the way around and reached its own tail.'''
@@ -1560,7 +1710,9 @@ class Arena:
 		self.gem_count = len(self.gems)
 		for o in self.snakes.values(): # a moment to find your feet
 			o.fx['grace'] = self.tick + int(GRACE * TICK_RATE)
-		self.news = (self.news[0] + 1, '💎 GEM FRENZY 💎 grab them to grow and go faster')
+		if not self.pit:
+			self.open_pit(PIT_OURO)
+		self.news = (self.news[0] + 1, '💎 GEM FRENZY 💎 grab them to grow and go faster, and mind the black hole')
 
 	def lap(self):
 		'''Operator switch: put the train a few seconds from its own tail.'''
@@ -1647,7 +1799,7 @@ class Arena:
 		r = random.uniform(250, 380) if kind == 'safe' else random.uniform(350, 650) # safe zones are small, no camping a whole region
 		for _ in range(40):
 			x, y = self.random_spot(ARENA_R - 900)
-			if self.pit and math.hypot(x, y) < r + PIT_CLEAR * 0.65:
+			if self.pit and math.hypot(x, y) < r + self.pit_clear * 0.65:
 				continue
 			if all(math.hypot(x - z[1], y - z[2]) > r + z[3] + 150 for z in self.zones):
 				break
@@ -1695,22 +1847,27 @@ class Arena:
 		self.events = []
 		self.deaths = []
 		self.booms  = []
+		self.sucked = []
 		for s in list(self.snakes.values()):
 			if s.persona is not None and self.tick >= s.think_at:
 				self.bot_think(s)
-				s.think_at = self.tick + (2 if s.persona in ('ninja', 'constrictor', 'train') else random.choice((2, 3)))
+				s.think_at = self.tick + (2 if s.persona in ('ninja', 'constrictor', 'train', 'chicken') else random.choice((2, 3)))
 		if self.pit:
 			if self.tick % 5 == 0:
 				self.feed_pit()
 		elif self.tick >= self.pit_from:
 			self.open_pit()
+		if self.tick >= self.party[1]:
+			self.throw_party(not self.party[0])
 		for s in self.snakes.values():
 			if self.pit and s.persona:
 				self.shy_away(s)
 			if s.ouch:
 				s.ouch = []
 			s.wants.append(s.want)
-			zone = self.zone_at(s.x, s.y) if s.persona not in ('demon', 'train') and s.host is None else None
+			zone = self.zone_at(s.x, s.y) if s.persona not in ('demon', 'train', 'chicken') and s.host is None else None
+			if zone == 'microwave':
+				s.score = max(min(s.score, START_SCORE), s.score * (1 - MICROWAVE * DT))
 			want = s.wants[0] + math.sin(self.tick * 0.3 + s.id) * 0.5 if zone == 'lag' else s.want
 			d = angle_diff(s.ang, want)
 			t = s.turn_rate() * DT
@@ -1719,7 +1876,7 @@ class Arena:
 			sling = s.sling > self.tick
 			free = sling or rush or 'speed' in s.fx or s.persona in FREE_BOOST
 			s.boosting = sling or s.boost and (free or s.score >= MIN_BOOST)
-			sp = (BOOST_SPEED if s.boosting else SPEED) * DT * (ZONES[zone] if zone else 1) * (CROWN_SLOW if s.id == self.crown_by else 1) * (SLING if sling else RUSH if rush else 1) * (BULL_SPEED if s.persona == 'bullworm' else STRIKE if s.strike and s.boosting else OCTO_SPEED if s.persona == 'octopus' else 1)
+			sp = (CHICKEN_SPEED if s.persona == 'chicken' else BOOST_SPEED if s.boosting else SPEED) * DT * (DRUMSTICK[s.boosting] if 'drumstick' in s.fx else 1) * (ZONES[zone] if zone else 1) * (CROWN_SLOW if s.id == self.crown_by else 1) * (SLING if sling else RUSH if rush else 1) * (BULL_SPEED if s.persona == 'bullworm' else STRIKE if s.strike and s.boosting else OCTO_SPEED if s.persona == 'octopus' else 1)
 			c, n = math.cos(s.ang), math.sin(s.ang)
 			ox, oy = s.x, s.y
 			s.x += c * sp
@@ -1772,7 +1929,7 @@ class Arena:
 			h.crown_best = max(h.crown_best, h.crown_t // TICK_RATE)
 			tx, ty = h.body[-1]
 			for o in self.near_heads(tx, ty, 1):
-				if o is not h and o.alive and o.host is None and (o.x - tx) ** 2 + (o.y - ty) ** 2 < (o.r + h.r + 14) ** 2:
+				if o is not h and o.alive and o.host is None and o.persona != 'chicken' and (o.x - tx) ** 2 + (o.y - ty) ** 2 < (o.r + h.r + 14) ** 2:
 					self.crown_by = o.id
 					self.cver    += 1
 					o.crown_t     = 0
@@ -1788,6 +1945,9 @@ class Arena:
 			if k is not None and self.spared(s, k):
 				if k is False:
 					s.ang = s.want = math.atan2(-s.y, -s.x)
+				continue
+			if k and 'katana' in s.fx and k.persona not in SPECIALS:
+				self.slice(s, k)
 				continue
 			if k is not None:
 				if 'shield' in s.fx: # pops instead, with a moment of grace to get clear
@@ -1809,6 +1969,8 @@ class Arena:
 		if self.pit:
 			self.swallow()
 		for s in self.snakes.values():
+			if 'repel' in s.fx and self.tick % 3 == 0:
+				self.repel(s, 3 * DT)
 			self.eat(s)
 			if s.fx:
 				for kind in [k for k, t in s.fx.items() if t <= self.tick]:
@@ -1820,6 +1982,8 @@ class Arena:
 		if self.tick % TICK_RATE == 0:
 			for oid in [i for i, o in self.orbs.items() if o[4] and o[4] < self.tick]:
 				self.remove_orb(oid)
+			self.moved = {i: t for i, t in self.moved.items() if t > self.tick - 10 * TICK_RATE}
+			self.full_circle()
 			if self.gems:
 				self.gems = {i for i in self.gems if i in self.orbs}
 				if len(self.gems) <= self.gem_count * GEMS_LEFT:
@@ -1872,7 +2036,7 @@ class Arena:
 
 		out = self.cache.get(s.id)
 		if out is None:
-			flags = (1 if s.boosting else 0) | (2 if self.tick - s.eat_tick < 6 else 0) | (4 if s.sling > self.tick else 0)
+			flags = (1 if s.boosting else 0) | (2 if self.tick - s.eat_tick < 6 else 0) | (4 if s.sling > self.tick else 0) | (8 if 'katana' in s.fx else 0) | (16 if 'drumstick' in s.fx else 0)
 			fx    = 0
 			for k in s.fx:
 				fx |= POWER_BITS.get(k, 0)
@@ -1882,14 +2046,25 @@ class Arena:
 	def view(self, c: Client) -> bytes:
 		'''Build the binary frame for one client: snakes and orbs near its camera, as changes since its last frame.'''
 
-		me = self.snakes.get(c.sid) if c.sid else None
+		me  = self.snakes.get(c.sid) if c.sid else None
+		eye = None # who a spectator follows
 		if me:
 			c.cam = (me.x, me.y)
+		elif c.watch is not None:
+			if c.watch and c.watch not in self.snakes: # stay for a moment, then on to the leader
+				c.watch, c.hold = 0, self.tick + 2 * TICK_RATE
+			if not c.watch and self.tick > c.hold and self.top:
+				c.watch = self.top[0][2]
+			eye = self.snakes.get(c.watch)
+			if eye:
+				c.cam = (eye.x, eye.y)
 		elif self.tick > c.hold and self.top: # spectate the leader
 			lead  = self.snakes.get(self.top[0][2])
 			if lead:
 				c.cam = (c.cam[0] + (lead.x - c.cam[0]) * 0.15, c.cam[1] + (lead.y - c.cam[1]) * 0.15)
 		zoom = zoom_for(me.r if me else 8) * ((0.72 if self.pit and math.hypot(me.x, me.y) < self.pit[1] * 0.9 else ZONE_ZOOM.get(self.zone_at(me.x, me.y), 1)) if me else 1)
+		if c.watch is not None and not me:
+			zoom = (zoom_for(min(eye.r, BULL_R)) if eye else 1) * c.wide
 		c.zoom += (zoom - c.zoom) * (1 - math.exp(-(self.tick - c.ztick) * DT / ZOOM_EASE))
 		c.ztick = self.tick
 		cull = min(zoom, c.zoom) * view_factor(*c.view) * 0.97 # whichever shows more, the client is easing toward zoom
@@ -1901,6 +2076,7 @@ class Arena:
 		meta   = []
 		seen   = set()
 		known  = c.snakes
+		sucked = [sid for sid in self.sucked if sid in known]
 		for s in self.snakes.values():
 			b = s.bbox
 			if b[2] < x1 or b[0] > x2 or b[3] < y1 or b[1] > y2:
@@ -1947,7 +2123,9 @@ class Arena:
 		added   = orbs - c.orbs
 		removed = c.orbs - orbs
 		eaten   = [(oid, sid) for oid, sid in self.events if oid in c.orbs]
+		moved   = [oid for oid, t in self.moved.items() if t > c.seen and oid in orbs and oid in c.orbs]
 		c.orbs  = orbs
+		c.seen  = self.tick
 		extra   = {}
 		if meta:
 			extra['m'] = meta
@@ -1985,6 +2163,9 @@ class Arena:
 			if c.nseq >= 0: # not on first connect, only news that happens while you watch
 				extra['an'] = self.news[1]
 			c.nseq = self.news[0]
+		if eye and c.wsent != eye.id:
+			c.wsent     = eye.id
+			extra['wt'] = [eye.id, eye.name]
 		if self.ouro:
 			extra['ou'] = [self.ouro[1], (OURO_TICKS - self.ouro[0]) * 1000 // TICK_RATE, self.ouro[2]]
 		booms = [[round(x), round(y)] for x, y in self.booms if x1 < x < x2 and y1 < y < y2]
@@ -1995,11 +2176,13 @@ class Arena:
 		deaths = [[round(x), round(y), ci, b] for x, y, ci, b in self.deaths if x1 < x < x2 and y1 < y < y2]
 		if deaths:
 			extra['d'] = deaths
+		if sucked:
+			extra['sk'] = sucked
 		if self.tick % TICK_RATE == 0 or c.fresh:
 			c.fresh     = False
 			extra['top'] = self.top
 			extra['mm']  = self.minimap
-			extra['rd']  = [k for k, r in self.raids.items() if r[0]] + (['huntworm'] if self.hunting else []) + (['pit'] if self.pit else [])
+			extra['rd']  = [k for k, r in self.raids.items() if r[0]] + (['huntworm'] if self.hunting else []) + (['pit'] if self.pit else []) + (['party'] if self.party[0] else [])
 			extra['n']   = [self.players, len(self.minimap)]
 		flags = (1 if me else 2) | (4 if extra else 0)
 		out   = [F_HEAD.pack(1, self.tick, round(zoom * 10000), flags)]
@@ -2021,7 +2204,9 @@ class Arena:
 		out.extend(U32.pack(oid) for oid in removed)
 		out.append(U16.pack(len(eaten)))
 		out.extend(F_EAT.pack(oid, sid) for oid, sid in eaten)
+		out.append(U16.pack(len(moved)))
+		out.extend(F_MOVE.pack(oid, round(orbd[oid][0]), round(orbd[oid][1])) for oid in moved)
 		return b''.join(out)
 
 
-THINK = {'ninja': Arena.think_ninja, 'twoface': Arena.think_twoface, 'octopus': Arena.think_octopus, 'tentacle': Arena.think_tentacle, 'huntworm': Arena.think_huntworm, 'bullworm': Arena.think_bullworm, 'cop': Arena.think_cop, 'demon': Arena.think_demon, 'ev8dor': Arena.think_ev8dor, 'constrictor': Arena.think_constrictor, 'train': Arena.think_train} # personas with their own brain, the rest share bot_think
+THINK = {'ninja': Arena.think_ninja, 'twoface': Arena.think_twoface, 'octopus': Arena.think_octopus, 'tentacle': Arena.think_tentacle, 'huntworm': Arena.think_huntworm, 'bullworm': Arena.think_bullworm, 'cop': Arena.think_cop, 'demon': Arena.think_demon, 'ev8dor': Arena.think_ev8dor, 'constrictor': Arena.think_constrictor, 'chicken': Arena.think_chicken, 'train': Arena.think_train} # personas with their own brain, the rest share bot_think

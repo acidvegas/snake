@@ -631,6 +631,7 @@ class TestTrain(unittest.TestCase):
 		self.assertEqual(held, game.OURO_TICKS - 1)
 		self.assertNotIn(self.train.id, a.snakes)
 		self.assertGreater(len(a.gems), 500)
+		self.assertIsNotNone(a.pit) # it tore open the black hole
 		self.assertNotIn(b'"ou":[', a.view(c))
 
 	def test_fresh_train_after_the_gems(self):
@@ -725,25 +726,82 @@ class TestBlackHole(unittest.TestCase):
 			self.a.step()
 		self.assertEqual(self.a.pit[0], game.PIT_MAX)
 
-	def test_only_a_boost_gets_out(self):
-		for size in (0, 10 ** 6):
-			for boost in (False, True):
+	def test_one_from_an_ouroboros_grows_far_bigger(self):
+		self.a.pit = None
+		self.a.open_pit(game.PIT_OURO)
+		self.a.pit_mass = 10 ** 6
+		for _ in range(game.PIT_OPEN * game.TICK_RATE + 5):
+			self.a.step()
+		self.assertEqual(self.a.pit[0], game.PIT_R * 25)
+		self.assertGreater(self.a.pit[1], self.a.pit[0] * 1.3)
+		self.assertFalse([z for z in self.a.zones if math.hypot(z[1], z[2]) < self.a.pit[0]])
+		for _ in range(100):
+			s = self.a.spawn('x', None)
+			self.assertTrue(self.a.pit[0] < math.hypot(s.x, s.y) < game.ARENA_R - 300)
+			self.assertTrue(self.a.pit[0] < math.hypot(*self.a.random_spot(game.ARENA_R * 0.6)) < game.ARENA_R - 300)
+			self.a.kill(s, None, burst=False)
+
+	def test_pulls_harder_as_it_grows(self):
+		for size, off, boost, out in ((0, 40, False, False), (0, 40, True, True), (10 ** 6, 40, True, False), (10 ** 6, 450, False, False), (10 ** 6, 450, True, True)): # near a grown one not even a boost helps
+			with self.subTest(size=size, off=off, boost=boost):
 				self.a.pit_mass = size
 				self.a.pit_until = self.a.tick + 10 ** 6
 				for _ in range(5):
 					self.a.step()
-				s = self.put(self.a.pit[0] + 40, 0, 0, 5000)
+				s = self.put(self.a.pit[0] + off, 0, 0, 5000)
 				s.boost = boost
 				for _ in range(500):
+					self.a.pit_mass = size # it doesn't grow meanwhile
 					self.a.step()
 					s.fx.pop('shield', None)
 					if not s.alive or s.x > self.a.pit[1]:
 						break
-				self.assertEqual(s.alive, boost)
+				self.assertEqual(s.alive, out)
 				if s.alive:
 					self.a.kill(s, None, burst=False)
 
+	def test_drags_orbs_in_and_grows(self):
+		a = self.a
+		a.orbs, a.orb_cells = {}, {}
+		a.spawn_orb = lambda: None
+		oid = a.add_orb(400, 0, 500, 0)
+		far = a.add_orb(3500, 0, 1, 0)
+		c   = game.Client()
+		c.cam = (400, 0)
+		a.view(c)
+		was, size = 400, a.pit[0]
+		for _ in range(20 * game.TICK_RATE):
+			a.step()
+			if oid not in a.orbs:
+				break
+			d = math.hypot(*a.orbs[oid][:2])
+			self.assertLessEqual(d, was + 0.01)
+			if a.moved.get(oid) == a.tick:
+				self.assertIn(game.F_MOVE.pack(oid, round(a.orbs[oid][0]), round(a.orbs[oid][1])), a.view(c))
+			was = d
+		self.assertNotIn(oid, a.orbs)
+		self.assertEqual(a.orbs[far][:2], [3500, 0])
+		for _ in range(5):
+			a.step()
+		self.assertGreater(a.pit[0], size)
+
+	def test_viewers_see_who_went_in(self):
+		s = self.put(200, 0, 0)
+		c = game.Client()
+		c.sid = s.id
+		self.a.build_heads()
+		self.a.view(c)
+		s.x, s.y = 20.0, 0.0
+		self.a.step()
+		self.assertFalse(s.alive)
+		self.assertIn(b'"sk":[%d]' % s.id, self.a.view(c))
+
 	def test_slingshot(self):
+		self.a.orbs, self.a.orb_cells, self.a.spawn_orb = {}, {}, lambda: None # nothing for it to grow on
+		self.a.pit_mass = 0
+		self.a.zones, self.a.mines, self.a.hole, self.a.powers = [], {}, None, {}
+		for _ in range(5):
+			self.a.step()
 		s = self.put(0, -300, 0, 5000)
 		s.boost = True
 		for i in range(150):
@@ -999,6 +1057,53 @@ class TestArenaExtras(unittest.TestCase):
 		self.assertEqual((s.feats['revenges'], s.nemesis), (1, None))
 		self.a.view(c)
 		self.assertEqual(c.marks, (0, 0))
+
+	def test_repel_pushes_orbs_away(self):
+		s = self.player(200)
+		for o in [o for o in self.a.snakes.values() if o is not s]:
+			self.a.kill(o, None, burst=False)
+		self.a.bots = lambda: None
+		s.x, s.y, s.ang, s.want = 0.0, 0.0, 0.0, 0.0
+		self.a.zones, self.a.mines, self.a.hole = [], {}, None
+		self.a.spawn_orb = lambda: None
+		self.a.power_up(s, 'repel')
+		oid = self.a.add_orb(60, 5, 1, 0)
+		for _ in range(2 * game.TICK_RATE):
+			s.fx['grace'] = self.a.tick + 99
+			self.a.step()
+		o = self.a.orbs[oid]
+		self.assertGreater(math.hypot(o[0] - s.x, o[1] - s.y), 200)
+		self.assertIn(oid, self.a.orb_cells[(int(o[0] // game.ORB_GRID), int(o[1] // game.ORB_GRID))])
+		self.a.move_orb(oid, 9000, 0)
+		self.assertLess(math.hypot(*self.a.orbs[oid][:2]), game.ARENA_R) # never out of the arena
+
+	def test_player_ouroboros(self):
+		def lay(r, share):
+			s = self.player(12_000)
+			for i, (x, y) in enumerate(s.body):
+				self.a.grid_drop(s, s.seq - i, x, y)
+			n = int(math.tau * r * share / game.SEG)
+			s.body = type(s.body)((math.cos(i / n * math.tau * share) * r, math.sin(i / n * math.tau * share) * r) for i in range(1, n))
+			s.x, s.y = r, 0.0
+			return s
+		for r, share, counts in ((3600, 0.9, False), (2000, 1.8, False), (3600, 1.0, True)): # not closed, too small a circle
+			self.a.pit = None
+			s = lay(r, share)
+			self.a.full_circle()
+			self.assertEqual(s.feats.get('ouros', 0), int(counts))
+			self.assertEqual(self.a.pit is not None, counts)
+			if counts:
+				self.a.full_circle()
+				self.assertEqual((s.feats['ouros'], s.alive), (1, True)) # once per life, and it lives on
+				self.assertIn('OUROBOROS', self.a.news[1])
+			self.a.kill(s, None, burst=False)
+
+	def test_party_comes_and_goes(self):
+		for on in (True, False):
+			self.a.party[1] = self.a.tick
+			self.a.step()
+			self.assertEqual(self.a.party[0], on)
+			self.assertGreater(self.a.party[1], self.a.tick)
 
 	def test_two_face_turns_around(self):
 		t = next(s for s in self.a.snakes.values() if s.persona == 'twoface')
@@ -1265,6 +1370,106 @@ class TestArenaExtras(unittest.TestCase):
 		self.a.step()
 		if s.alive:
 			self.assertAlmostEqual(math.hypot(s.x - x, s.y - y), game.SPEED * game.DT * game.ZONES['mud'], places=3)
+
+
+class TestChickenAndKatana(unittest.TestCase):
+	def setUp(self):
+		self.a = game.Arena()
+		for s in list(self.a.snakes.values()):
+			self.a.kill(s, None, burst=False)
+		self.a.zones, self.a.mines, self.a.hole, self.a.powers = [], {}, None, {}
+		self.a.orbs, self.a.orb_cells, self.a.spawn_orb = {}, {}, lambda: None
+		self.a.pit_mass = 0
+
+	def put(self, x: float, y: float, score: float, persona: str = None) -> game.Snake:
+		'''A snake at x, y heading right with its body straight behind it.'''
+
+		s = self.a.spawn(persona or 'player', '#ff5c8a', persona)
+		for i, (px, py) in enumerate(s.body):
+			self.a.grid_drop(s, s.seq - i, px, py)
+		s.score = float(score)
+		s.x, s.y, s.ang, s.want, s.fx = x, y, 0.0, 0.0, {}
+		s.body.clear()
+		s.body.extend((x - game.SEG * (i + 1), y) for i in range(s.points()))
+		s.seq += len(s.body) + 1
+		for i, (px, py) in enumerate(s.body):
+			self.a.grid_add(s, s.seq - i, px, py)
+		return s
+
+	def test_chicken_hurts_nobody(self):
+		c = self.put(600, 0, 10, 'chicken')
+		s = self.put(620, 0, 500)
+		self.a.build_heads()
+		self.assertIsNone(self.a.collide(s))
+		self.assertEqual(c.radius(), game.CHICKEN_R)
+
+	def test_chicken_drops_the_drumstick_for_a_killer(self):
+		for killer in (True, False):
+			self.a.powers = {}
+			self.a.raid('chicken', True)
+			c = next(s for s in self.a.snakes.values() if s.persona == 'chicken')
+			self.a.kill(c, self.put(600, 0, 500) if killer else None)
+			self.assertEqual([p[2] for p in self.a.powers.values()], ['drumstick'] if killer else [])
+			self.assertFalse(self.a.raids['chicken'][0])
+
+	def test_chicken_leaves_with_nothing(self):
+		self.a.raid('chicken', True)
+		self.a.raid('chicken', False)
+		self.assertFalse(self.a.powers)
+
+	def test_drumstick_speed(self):
+		for boost, speed in ((False, game.SPEED), (True, game.BOOST_SPEED)):
+			s = self.put(600, 0, 500)
+			s.fx['drumstick'] = self.a.tick + 1000
+			s.boost = boost
+			self.a.step()
+			x = s.x
+			self.a.step()
+			self.assertAlmostEqual(s.x - x, speed * game.DT * game.DRUMSTICK[boost], delta=0.05)
+			self.a.kill(s, None, burst=False)
+
+	def cut(self, persona: str = None):
+		o = self.put(900, 0, 5000, persona)
+		s = self.put(500, 0, 500)
+		s.fx['katana'] = self.a.tick + 100
+		return s, o, len(o.body)
+
+	def test_katana_cuts_once(self):
+		s, o, before = self.cut()
+		orbs = len(self.a.orbs)
+		self.a.step()
+		self.assertTrue(s.alive and o.alive)
+		self.assertNotIn('katana', s.fx)
+		self.assertLess(len(o.body), before / 2)
+		self.assertGreater(len(self.a.orbs), orbs + 10)
+		self.assertIn('slice:' + o.name, s.ouch)
+
+	def test_katana_does_nothing_to_a_boss(self):
+		s, o, before = self.cut('demon')
+		self.a.step()
+		self.assertFalse(s.alive)
+		self.assertGreaterEqual(len(o.body), before - 1)
+
+	def test_microwave_shrinks(self):
+		s = self.put(600, 0, 1000)
+		self.a.zones = [[1, 600, 0, 500, 'microwave', self.a.tick + 1000]]
+		for _ in range(game.TICK_RATE):
+			self.a.step()
+		self.assertAlmostEqual(s.score, 1000 * (1 - game.MICROWAVE), delta=2)
+
+	def test_every_power_up_fits_the_wire(self):
+		s = self.put(600, 0, 500)
+		s.fx = {k: self.a.tick + 1000 for k in game.POWERS}
+		self.assertEqual(len(self.a.head_bytes(s)), game.F_SNAKE.size)
+
+	def test_observe(self):
+		c = conn()
+		app.handle(c, json.dumps({'t': 'watch', 'id': 7, 'z': 99}))
+		self.assertEqual((c.client.watch, c.client.wide), (7, game.WATCH_ZOOM[1]))
+		for bad in ('NaN', '"1"', 'true', 'null'):
+			self.assertIsNone(app.handle(c, '{"t": "watch", "id": 7, "z": %s}' % bad))
+		app.handle(c, json.dumps({'t': 'watch'}))
+		self.assertIsNone(c.client.watch)
 
 
 if __name__ == '__main__':

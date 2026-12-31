@@ -19,18 +19,22 @@
 	let pit = [0, 0, 0], pitR = 0, pitReach = 0; // the black hole in the middle: radius, reach and pull as the server has them, and the first two eased for drawing
 	let ws = null, myId = null, playing = false, zoom = 1, zoomT = 1, lastFrame = 0;
 	let powers = [], myFx = [], hudBox = null;
-	let zones = [], holes = [], mines = [], crown = null, sirenAt = 0; // crown: [holder id or 0, x, y, seconds held, holder name]
-	const ZONE_SPEED = { zippy: 1.6, mud: 0.45, lag: 1, safe: 1, zoomin: 1, zoomout: 1 }, CROWN_SLOW = 0.8; // same as the server, for predicting your own head
-	const ZONE_LOOK = { zippy: ['#ffe14d', 'ZIPPY ZONE'], mud: ['#a0703a', 'MUD ZONE'], lag: ['#b16cff', 'LAG ZONE'], safe: ['#5ce065', 'SAFE ZONE'], zoomin: ['#3ec7ff', 'ZOOM IN'], zoomout: ['#ff7ad9', 'ZOOM OUT'] };
-	const KIND = { cop: 2, demon: 3, constrictor: 4, ev8dor: 5, train: 6, bullworm: 7, huntworm: 8, octopus: 9, tentacle: 10, ninja: 11, twoface: 12 };
+	let zones = [], holes = [], mines = [], crown = null; // crown: [holder id or 0, x, y, seconds held, holder name]
+	const ZONE_SPEED = { zippy: 1.6, mud: 0.45, lag: 1, safe: 1, zoomin: 1, zoomout: 1, microwave: 1 }, CROWN_SLOW = 0.8; // same as the server, for predicting your own head
+	const ZONE_LOOK = { zippy: ['#ffe14d', 'ZIPPY ZONE'], mud: ['#a0703a', 'MUD ZONE'], lag: ['#b16cff', 'LAG ZONE'], safe: ['#5ce065', 'SAFE ZONE'], zoomin: ['#3ec7ff', 'ZOOM IN'], zoomout: ['#ff7ad9', 'ZOOM OUT'], microwave: ['#ff6a2a', 'MICROWAVE'] };
+	const KIND = { cop: 2, demon: 3, constrictor: 4, ev8dor: 5, train: 6, bullworm: 7, huntworm: 8, octopus: 9, tentacle: 10, ninja: 11, twoface: 12, chicken: 13 };
 	const OCTO_R = 150, ARMS = 8, ARM_PTS = 28, ARM_SPIN = 0.004; // the octopus snake, same as the server
 	const ZOOM_EASE = 800; // ms, the server culls with the same easing
-	const FX = { magnet: 1, speed: 2, ghost: 4, double: 8, shield: 16, frenzy: 32, lsd: 64, rush: 128 };
-	const POWER_COLORS = { magnet: '#ff5c8a', speed: '#ffd23f', ghost: '#b9a8ff', double: '#5ce065', shield: '#3ec7ff', frenzy: '#ff9b3d', lsd: '#d13cff', rush: '#2fe0c0' };
-	const POWER_HELP = { magnet: 'pulls in far-away orbs', speed: 'free boost', ghost: 'pass through snakes', double: 'orbs worth 2x', shield: 'survive one crash', frenzy: 'orb burst around you', lsd: 'everything gets weird', rush: 'from the gems the train leaves: everything faster, boost for free' };
+	const FX = { magnet: 1, speed: 2, ghost: 4, double: 8, shield: 16, repel: 32, lsd: 64, rush: 128, katana: 256, drumstick: 512 };
+	const POWER_COLORS = { magnet: '#ff5c8a', speed: '#ffd23f', ghost: '#b9a8ff', double: '#5ce065', shield: '#3ec7ff', frenzy: '#ff9b3d', lsd: '#d13cff', rush: '#2fe0c0', repel: '#e0362c', katana: '#3a4668', drumstick: '#f58a1f' };
+	const POWER_HELP = { magnet: 'pulls in far-away orbs', speed: 'free boost', ghost: 'pass through snakes', double: 'orbs worth 2x', shield: 'survive one crash', frenzy: 'orb burst around you', lsd: 'everything gets weird', rush: 'from the gems the train leaves: everything faster, boost for free', repel: 'a bad one: pushes the orbs away from you', katana: 'very rare, 5 seconds, one cut: run into the side of a snake and slice the rest of it off. not on bosses', drumstick: 'what the chicken drops: 5% faster, 10% on a boost, for an hour or until you die' };
 	const GEMS = ['#ff2f5e', '#1fe07a', '#3f8cff', '#e6f4ff'], RUSH = 1.35, SLING = 1.8, SLING_FROM = 1.5, PIT_SPIN = 0.6; // gem colors (sent as the ones after COLORS) and how much faster they make you
 	const TRAIN_RING = ARENA_R - 258;
+	const CHICKEN_SPEED = 520, DRUMSTICK = [1.05, 1.1]; // same as the server
+	let watching = false, watchId = 0, wide = 1, wideAt = 0; // observe mode: who the camera follows, and your own zoom on top
 	let ouro = null; // while the train eats its own tail and the arena holds still: { id, t0, k, gems: [x, y, color, ...] from the tail up }
+	let party = false; // party mode is on
+	const sinking = []; // snakes the black hole swallowed, see drawSinking
 	let nemesis = 0, stars = 0; // the snake that killed you last, and your wanted level
 	let tickOff = null, lastK = 0, camX = 0, camY = 0;
 	const camT = [0, 0];
@@ -194,6 +198,18 @@
 		} else if (kind === 'magnet') {
 			x.lineWidth = 9; x.beginPath(); x.arc(0, 1, 11, 0, Math.PI); x.moveTo(-11, 1); x.lineTo(-11, -13); x.moveTo(11, 1); x.lineTo(11, -13); x.stroke();
 			x.shadowColor = 'transparent'; x.fillStyle = mix(col, 0, 0.35); x.fillRect(-15.5, -16, 9, 6); x.fillRect(6.5, -16, 9, 6);
+		} else if (kind === 'repel') { // arrows pointing away from the middle
+			x.beginPath(); x.arc(0, 0, 4.5, 0, Math.PI * 2); x.fill();
+			for (let i = 0; i < 4; i++) { x.rotate(Math.PI / 2); x.beginPath(); x.moveTo(0, -23); x.lineTo(8, -12); x.lineTo(-8, -12); x.closePath(); x.fill(); x.fillRect(-2, -13, 4, 5); }
+		} else if (kind === 'katana') {
+			x.rotate(-Math.PI / 4);
+			x.beginPath(); x.moveTo(-7, -3); x.quadraticCurveTo(10, -6, 25, -1); x.quadraticCurveTo(10, 1, -7, 3); x.closePath(); x.fill();
+			x.fillStyle = '#ffd23f'; x.fillRect(-10, -8, 4, 16); x.fillStyle = '#e0201c'; x.fillRect(-24, -3, 14, 6);
+		} else if (kind === 'drumstick') {
+			x.rotate(-Math.PI / 4);
+			x.fillRect(-22, -3, 20, 6); for (const m of [-4, 4]) { x.beginPath(); x.arc(-22, m, 4.5, 0, Math.PI * 2); x.fill(); }
+			x.fillStyle = '#a8501a'; x.beginPath(); x.ellipse(8, 0, 15, 11, 0, 0, Math.PI * 2); x.fill();
+			x.shadowColor = 'transparent'; x.fillStyle = '#e08a3a'; x.beginPath(); x.ellipse(9, -4, 8, 4, -0.2, 0, Math.PI * 2); x.fill();
 		} else if (kind === 'speed') {
 			x.beginPath(); x.moveTo(4, -20); x.lineTo(-11, 3); x.lineTo(-1, 3); x.lineTo(-5, 20); x.lineTo(11, -4); x.lineTo(1, -4); x.closePath(); x.fill();
 		} else if (kind === 'ghost') {
@@ -269,7 +285,13 @@
 		s.ph = 0; s.mask = size - 1;
 	}
 
-	let pongs = 0;
+	let pongs = 0, opened = false;
+
+	/* back after losing the connection: if the server came back as a newer version, load that */
+	function checkVersion() {
+		const src = document.querySelector('script[src*="game.js"]').getAttribute('src');
+		fetch(location.pathname, { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : src; }).then(function (html) { if (!html.includes(src)) location.reload(); }).catch(function () { });
+	}
 
 	function connect() {
 		$('net').hidden = !playing; // the menus don't need the connection, so nothing shows over them
@@ -277,9 +299,11 @@
 		ws.binaryType = 'arraybuffer';
 		ws.onopen = function () {
 			$('net').hidden = true;
+			if (opened) checkVersion();
+			opened = true;
 			sendView();
 			ping();
-			if (playing) join();
+			if (playing) join(); else if (watching) sendWatch();
 		};
 		ws.onmessage = function (e) {
 			if (typeof e.data !== 'string') {
@@ -298,7 +322,7 @@
 		};
 		ws.onclose = function () {
 			$('playing-now').hidden = true;
-			snakes.clear(); orbs.clear(); ouro = null; myId = null; tickOff = null; pred.ok = false;
+			snakes.clear(); orbs.clear(); ouro = null; party = false; myId = null; tickOff = null; pred.ok = false;
 			setTimeout(connect, 1500);
 		};
 	}
@@ -310,12 +334,15 @@
 
 	function join() {
 		SFX.join();
+		stopWatch();
+		SFX.music(true);
 		streak = 0; lastKills = 0; wasBoost = false; pred.ok = false;
+		sentA = null; inputs.length = 0; // a new snake knows nothing of the last life's steering, see steer
 		send({ t: 'join', name: $('name').value.trim(), c: color });
 		playing = true;
 		$('menu').hidden = true;
 		$('dead').hidden = true;
-		$('hud').hidden = false;
+		$('hud').hidden = $('sound').hidden = false;
 		$('net').hidden = !!ws && ws.readyState === 1;
 	}
 
@@ -351,8 +378,8 @@
 		}
 		if (ex && ex.m) for (const [id, name, col, bot, look] of ex.m) snakes.set(id, newSnake(id, name, col, bot, bot === KIND.tentacle ? null : look, bot === KIND.tentacle ? look : null));
 		if (ex && ex.d) for (const d of ex.d) burst(d[0], d[1], COLORS[d[2] % COLORS.length], d[3], now);
-		const me = meId !== null ? snakes.get(meId) : null, back = ouro && !(ex && ex.ou); // back: the arena moves again
-		if (me && me.hn) { predict(me, now); pred.offX += pred.x; pred.offY += pred.y; pred.offA += pred.a; } // where we showed it, to ease out the correction
+		const me = meId !== null ? snakes.get(meId) : null, back = ouro && !(ex && ex.ou), shown = me && me.hn > 0; // back: the arena moves again
+		if (shown) { predict(me, now); pred.offX += pred.x; pred.offY += pred.y; pred.offA += pred.a; } // where we showed it, to ease out the correction
 
 		const ns = dv.getUint16(o, true);
 		o += 2;
@@ -370,7 +397,7 @@
 				h.score = dv.getUint32(o + 10, true); h.r = s.bot === KIND.octopus ? OCTO_R : dv.getUint8(o + 14) / 4;
 				const fl = dv.getUint8(o + 15);
 				h.boost = fl & 1; h.eat = fl & 2; h.sling = fl & 4; h.n = n;
-				h.frac = dv.getUint8(o + 18) / 255; h.fx = dv.getUint8(o + 19);
+				h.frac = dv.getUint8(o + 18) / 255; h.fx = dv.getUint8(o + 19) | (fl & 24) << 5;
 			}
 			o += 23;
 			if (s) fit(s, Math.max(n, s.pn) + cnt + 4);
@@ -394,7 +421,9 @@
 			}
 			if (s && s.pn > n + 3) s.pn = n + 3;
 		}
-		if (me && me.hn) { predict(me, now); pred.offX -= pred.x; pred.offY -= pred.y; pred.offA -= pred.a; pred.offA = wrap(pred.offA); if (pred.offX * pred.offX + pred.offY * pred.offY > 300 * 300) pred.offX = pred.offY = 0; if (back) pred.offX = pred.offY = pred.offA = 0; } // a wormhole jump snaps, it doesn't slide
+		if (me && me.hn && !shown) pred.offX = pred.offY = pred.offA = 0; // just spawned, nothing to ease from
+		else if (me && me.hn) { predict(me, now); pred.offX -= pred.x; pred.offY -= pred.y; pred.offA -= pred.a; pred.offA = wrap(pred.offA); if (pred.offX * pred.offX + pred.offY * pred.offY > 300 * 300) pred.offX = pred.offY = 0; if (back) pred.offX = pred.offY = pred.offA = 0; } // a wormhole jump snaps, it doesn't slide
+		if (ex && ex.sk) for (const id of ex.sk) sink(snakes.get(id), now);
 		const ng = dv.getUint16(o, true);
 		o += 2;
 		for (let i = 0; i < ng; i++, o += 4) snakes.delete(dv.getUint32(o, true));
@@ -418,6 +447,9 @@
 				SFX.eat(streak);
 			}
 		}
+		const nm = dv.getUint16(o, true);
+		o += 2;
+		for (let i = 0; i < nm; i++, o += 8) { const ob = orbs.get(dv.getUint32(o, true)); if (ob) { ob.tx = dv.getInt16(o + 4, true); ob.ty = dv.getInt16(o + 6, true); } }
 		if (back) ouro = null;
 		if (ex && ex.ou) { ouro = { id: ex.ou[0], t0: now - ex.ou[1], k: k, gems: ex.ou[2], n: 0, tick: 0 }; $('banner').className = ''; SFX.boom(); SFX.crown(false); }
 		if (ex && ex.p) powers = ex.p;
@@ -432,7 +464,7 @@
 			myId = meId;
 			if (ex && ex.fx) {
 				const fx = ex.fx, had = myFx.map(function (f) { return f[0]; }), has = fx.map(function (f) { return f[0]; });
-				for (const f of fx) { f.at = now; if (!had.includes(f[0])) SFX.power(f[0]); }
+				for (const f of fx) { f.at = now; if (!had.includes(f[0])) { SFX.power(f[0]); if (f[0] === 'repel') toast('repel! the orbs run away from you', true); else if (f[0] === 'katana') toast('katana! 5 seconds, run into the side of a snake', true); else if (f[0] === 'drumstick') toast('you got the drumstick! faster for an hour, or until you die', true); } }
 				for (const kk of had) if (!has.includes(kk) && kk !== 'frenzy') SFX.expire(kk);
 				myFx = fx;
 			}
@@ -441,6 +473,9 @@
 				else if (w === 'sling') { SFX.power('speed'); toast('slingshot!', true); }
 				else if (w === 'spat') { SFX.boom(); toast('your shield got you back out of the black hole', true); }
 				else if (w === 'void') { SFX.crown(false); announce('🌌 ENTER THE VOID 🌌 you found your own tail'); }
+				else if (w === 'ouro') { SFX.crown(false); toast('ouroboros! you circled the whole map', true); }
+				else if (w.startsWith('slice:')) { SFX.slice(); toast('you sliced ' + w.slice(6) + ' in half!', true); }
+				else if (w.startsWith('sliced:')) { SFX.slice(); toast(w.slice(7) + ' sliced your tail off with a katana', true); }
 				else if (w === 'mine') toast('BOOM! a land mine blew off most of you', true);
 				else if (w.startsWith('trap:')) { SFX.kill(); toast('you trapped ' + w.slice(5) + '!', true); }
 				else if (w.startsWith('multi:')) { SFX.crown(false); toast(w.slice(6) + ' snakes trapped at once!', true); }
@@ -457,8 +492,9 @@
 			if (meKills > lastKills) SFX.kill();
 			lastKills = meKills;
 		}
+		if (ex && ex.wt && watching) { watchId = ex.wt[0]; $('w-name').textContent = ex.wt[1]; renderTop(); }
 		if (ex && ex.an) announce(ex.an);
-		if (ex && ex.rd) renderRaids(ex.rd);
+		if (ex && ex.rd) { renderRaids(ex.rd); party = ex.rd.includes('party'); }
 		if (ex && ex.top) {
 			topList = ex.top; miniList = ex.mm; online = ex.n;
 			renderTop();
@@ -467,21 +503,22 @@
 
 	function died(m) {
 		SFX.death();
+		if (m.by === 'the black hole') SFX.warp();
 		myFx = [];
 		playing = false;
 		$('banner').className = '';
 		myId = null;
 		pred.ok = false;
 		shownLen = shownKills = -1;
-		$('hud').hidden = true;
+		$('hud').hidden = $('sound').hidden = true;
 		$('d-len').textContent = m.score;
 		$('d-kills').textContent = m.kills;
 		const s = m.life;
 		$('d-life').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
-		$('dead-by').textContent = m.by ? 'eaten by ' + m.by : 'you hit the edge of the arena';
+		$('dead-by').textContent = m.by ? (m.by === 'the black hole' ? 'ripped apart by ' : 'eaten by ') + m.by : 'you hit the edge of the arena';
 		$('d-saved').textContent = m.saved ? 'saved to your stats' : 'playing as a guest, sign in to save your stats';
 		$('again-hint').textContent = document.body.classList.contains('touch') ? 'tap to play again' : 'space / enter to play again';
-		setTimeout(function () { if (!playing) { $('dead').hidden = false; deadShown = performance.now(); } }, 900);
+		setTimeout(function () { if (!playing) { $('dead').hidden = false; deadShown = performance.now(); } }, m.by === 'the black hole' ? SINK - 300 : 900); // time to watch yourself go down
 	}
 
 	/* ---------- interpolation and prediction ---------- */
@@ -508,7 +545,7 @@
 			setDraw(d, a);
 			d.k = T;
 			if (i === n - 1) { // past the newest state: run on for a little so a late frame doesn't freeze the snake
-				const sp = (s.bot === KIND.octopus ? 0 : a.boost ? BOOST_SPEED : SPEED) * TICK_MS / 1000 * Math.min(T - a.k, 2);
+				const sp = (s.bot === KIND.octopus ? 0 : s.bot === KIND.chicken ? CHICKEN_SPEED : a.boost ? BOOST_SPEED : SPEED) * TICK_MS / 1000 * Math.min(T - a.k, 2);
 				d.x += Math.cos(a.a) * sp; d.y += Math.sin(a.a) * sp;
 				d.frac = Math.min(0.999, a.frac + sp / SEG);
 				return d;
@@ -550,7 +587,7 @@
 			if (L.sling) bst = 1;
 			const turn = rate * dt, d = wrap(want - a);
 			a += d > turn ? turn : d < -turn ? -turn : d;
-			const sp = (bst ? BOOST_SPEED : SPEED) * dt * (ZONE_SPEED[zoneAt(x, y)] || 1) * (crown && crown[0] === s.id ? CROWN_SLOW : 1) * (L.sling ? SLING : L.fx & FX.rush ? RUSH : 1);
+			const sp = (bst ? BOOST_SPEED : SPEED) * dt * (ZONE_SPEED[zoneAt(x, y)] || 1) * (crown && crown[0] === s.id ? CROWN_SLOW : 1) * (L.sling ? SLING : L.fx & FX.rush ? RUSH : 1) * (L.fx & FX.drumstick ? DRUMSTICK[bst ? 1 : 0] : 1);
 			x += Math.cos(a) * sp; y += Math.sin(a) * sp;
 			const pd = Math.hypot(x, y);
 			if (pd > 1 && pd < pit[1]) { // the black hole's pull, the same as drag() in game.py
@@ -623,12 +660,13 @@
 		ctx.setTransform(1, 0, 0, 1, 0, 0);
 	}
 
-	function drawOrbs(now, zd, cw, ch) {
-		const hx = cw / 2 - camX * zd, hy = ch / 2 - camY * zd, t = now / 300;
+	function drawOrbs(now, fdt, zd, cw, ch) {
+		const hx = cw / 2 - camX * zd, hy = ch / 2 - camY * zd, t = now / 300, go = 1 - Math.exp(-fdt / 110), swell = 1 + partyAmt * beat(now) * 0.4;
 		for (const o of orbs.values()) {
+			if (o.tx !== undefined) { o.x += (o.tx - o.x) * go; o.y += (o.ty - o.y) * go; } // pushed or pulled along, the server sends a few steps a second
 			const sx = o.x * zd + hx, sy = o.y * zd + hy;
 			if (sx < -60 || sy < -60 || sx > cw + 60 || sy > ch + 60) continue;
-			const d = 2 * Math.max(1, Math.round(o.br * (1 + Math.sin(t + o.ph) * 0.15) * zd));
+			const d = 2 * Math.max(1, Math.round(o.br * swell * (1 + Math.sin(t + o.ph) * 0.15) * zd));
 			const age = now - o.born;
 			if (age < 300) ctx.globalAlpha = age / 300;
 			const spr = orbSprite(o.c, d);
@@ -701,6 +739,8 @@
 		for (let i = 0; i < pn && !vis; i += 8) vis = SX[i] > -m && SX[i] < cw + m && SY[i] > -m && SY[i] < ch + m;
 		if (!vis && !(SX[pn - 1] > -m && SX[pn - 1] < cw + m && SY[pn - 1] > -m && SY[pn - 1] < ch + m)) return;
 		if (fx & FX.lsd) for (let i = 2; i < pn; i++) { const q = Math.sin(i * 0.45 - now / 110) * r * 0.3 * Math.min(1, i / 8); SX[i] += q; SY[i] += Math.cos(i * 0.38 - now / 130) * r * 0.3 * Math.min(1, i / 8); }
+		const cook = zoneAt(st.x, st.y) === 'microwave', jolt = Math.floor(now / (calm.matches ? 900 : 110));
+		if (cook) for (let i = 1; i < pn; i++) { const q = noise(i / 5 | 0, jolt); if (q < 0.35) SX[i] += (q / 0.35 - 0.5) * r * 1.2; } // chunks of it out of line
 		const P = doorway(s, st, pn, zd, hx, hy);
 		const step = pn > 24 ? 2 : 1; // fewer path points for the shadow and halo strokes
 		const gap = (SEG * 4 * zd) * (SEG * 4 * zd); // squared screen distance that counts as a wormhole gap
@@ -713,6 +753,12 @@
 			ctx.lineWidth = 3 * zd;
 			ctx.beginPath(); ctx.arc(SX[0], SY[0], r + 150 * zd, 0, Math.PI * 2); ctx.stroke();
 			ctx.setLineDash(EMPTY);
+		}
+		if (fx & FX.repel) for (let i = 0; i < 3; i++) { // rings running outward, the orbs go with them
+			const f = (now / 900 + i / 3) % 1;
+			ctx.strokeStyle = 'rgba(224, 54, 44, ' + ((1 - f) * 0.55).toFixed(2) + ')';
+			ctx.lineWidth = 4 * zd;
+			ctx.beginPath(); ctx.arc(SX[0], SY[0], r + 260 * f * zd, 0, Math.PI * 2); ctx.stroke();
 		}
 		// soft drop shadow under the whole body
 		const ox = 3 * zd, oy = 6 * zd;
@@ -761,13 +807,14 @@
 		// glossy round segments, tail first so the neck sits on top; big snakes overlap a lot, so every other point is plenty
 		const d = Math.max(2, Math.round(r * 2)), seg = segSprite(s.bot === KIND.demon ? '#c4161c' : s.color, d), half = d / 2, skip = st.r >= 20 ? 2 : 1, flash = Math.floor(now / 250);
 		const half2 = (pn - 1 + off) / 2;
-		const segAt = fx & FX.lsd ? function (k) { return segSprite(hue((k - off) * 14 - now / 4), d); } // tripping
+		const plain = fx & FX.lsd ? function (k) { return segSprite(hue((k - off) * 14 - now / 4), d); } // tripping
 			: s.bot === KIND.twoface ? function (k) { return segSprite(k < half2 ? '#f2efe6' : '#4a2b3a', d); } // one side of it each
 			: s.bot === KIND.cop ? function (k) { return segSprite(((k >> 1) + flash) & 1 ? '#ff3344' : '#3377ff', d); } // red and blue lights down the body
 			: s.bot === KIND.huntworm ? function (k) { return segSprite(md(k - off, 4) < 2 ? '#ffb020' : '#1c1c1c', d); } // hazard stripes
 			: s.bot === KIND.bullworm ? function (k) { const q = md(k - off, 6); return segSprite(q === 0 ? '#c25b78' : q === 3 ? '#ffb3c8' : '#ff9ecf', d); } // earthworm rings
 			: skin ? function (k) { return skinSprite(skin, paint ? paintAt(paint, now, k - off) : s.color, d, k - off + (ANIM_SKIN[skin] ? Math.floor(now / ANIM_SKIN[skin]) : 0)); }
 			: paint ? function (k) { return segSprite(paintAt(paint, now, k - off), d); } : null;
+		const segAt = !cook ? plain : function (k) { const q = noise(k >> 1, jolt); return q < 0.3 ? segSprite(GLITCH[q / 0.06 | 0], d) : plain ? plain(k) : seg; };
 		let i = pn - 1;
 		for (; i >= 1; i -= skip) {
 			const x = SX[i], y = SY[i];
@@ -804,12 +851,15 @@
 			ctx.setTransform(1, 0, 0, 1, x, y);
 			ctx.rotate(st.a);
 			if (Math.cos(st.a) < 0) ctx.scale(1, -1); // never upside down
+			if (cook) for (const m of [-1, 1]) { ctx.globalAlpha = 0.5; ctx.drawImage(headSprite(m < 0 ? GLITCH[0] : GLITCH[1], 1) || img, -size / 2 + m * size * (0.06 + 0.1 * noise(m, jolt)), -size / 2, size, size); ctx.globalAlpha = 1; }
 			ctx.drawImage(img, -size / 2, -size / 2, size, size);
 			if (look && look[1]) drawHat(look[1], size, now);
 			if (look && look[4]) drawItem(look[4], size, now);
+			if (fx & FX.katana) drawKatana(size, now);
 			if (s.bot === KIND.cop) drawSiren(size, now);
 			else if (s.bot === KIND.demon) drawHorns(size);
 			else if (s.bot === KIND.ninja) drawHeadband(size, now);
+			else if (s.bot === KIND.train) drawConductor(size);
 			ctx.setTransform(1, 0, 0, 1, 0, 0);
 			});
 		}
@@ -820,6 +870,70 @@
 		ctx.globalAlpha = 1;
 	}
 	const EMPTY = [];
+	const GLITCH = ['#00f0ff', '#ff2bd6', '#ffffff', '#101018', '#39ff14'];
+	function noise(a, b) { return Math.abs(Math.sin(a * 12.9898 + b * 78.233) * 43758.5453) % 1; } // the same for the same two numbers
+
+	/* you are in the microwave: strips of the screen slip sideways under a warm haze */
+	let cooking = 0;
+	function drawGlitch(on, now, fdt, cw, ch) {
+		cooking += ((on ? 1 : 0) - cooking) * (1 - Math.exp(-fdt / 250));
+		if (cooking < 0.02) { cooking = 0; return; }
+		if (!calm.matches) for (let i = 0, t = Math.floor(now / 130); i < 7; i++) {
+			const y = Math.floor(noise(i, t) * ch), h = Math.ceil((0.01 + noise(i + 9, t) * 0.05) * ch), x = Math.round((noise(i + 17, t) - 0.5) * cw * 0.07 * cooking);
+			ctx.drawImage(cv, 0, y, cw, Math.min(h, ch - y), x, y, cw, Math.min(h, ch - y));
+			if (i < 3) { ctx.globalAlpha = 0.14 * cooking; ctx.fillStyle = GLITCH[i % 2]; ctx.fillRect(0, y, cw, h); ctx.globalAlpha = 1; }
+		}
+		ctx.globalAlpha = 0.1 * cooking; ctx.fillStyle = '#ff6a2a'; ctx.fillRect(0, 0, cw, ch);
+		ctx.globalAlpha = 0.16 * cooking; ctx.fillStyle = '#000000';
+		for (let y = 0, k = Math.max(3, Math.round(4 * DPR * RS)); y < ch; y += k) ctx.fillRect(0, y, cw, k >> 1); // scan lines
+		ctx.globalAlpha = 1;
+	}
+
+	/* the katana power-up: an arm out of the head and a long blade in its fist */
+	function drawKatana(size, now) {
+		const u = size / 100, w = 3 * u;
+		ctx.save(); ctx.lineJoin = ctx.lineCap = 'round';
+		line(u, HL, 15, [16, 32, 34, 52, 54, 48]); line(u, '#ffcf33', 9, [16, 32, 34, 52, 54, 48]);
+		ctx.translate(56 * u, 46 * u); ctx.rotate(-0.45 + Math.sin(now / 130) * 0.18);
+		curve(u, [12, -6, 80, -14, 150, -22, 165, -20, 140, -5, 80, 3, 12, 5]); ink('#eef3fb', HL, w); line(u, '#9fb0d0', 2.5, [18, 1, 80, -3, 140, -12]);
+		bar(u, -30, -5, 38, 10); ink('#c4161c', HL, w); for (const x of [-24, -16]) line(u, HL, 2, [x, -4, x + 5, 4]);
+		bar(u, 8, -14, 6, 28); ink('#ffd23f', HL, w);
+		disc(u, -2, 0, 10); ink('#ffcf33', HL, w);
+		ctx.restore();
+	}
+
+	/* the chicken, from the side: legs going, wings out while it hops over somebody */
+	function drawChicken(s, st, now, zd, cw, ch) {
+		const u = st.r / 20 * zd * 1.15, x = st.x * zd + cw / 2 - camX * zd, y = st.y * zd + ch / 2 - camY * zd, w = 3 * u, air = st.fx & FX.ghost;
+		if (x < -90 * u || y < -90 * u || x > cw + 90 * u || y > ch + 90 * u) return;
+		s.lift = (s.lift || 0) + ((air ? 1 : 0) - (s.lift || 0)) * 0.25;
+		const c = Math.cos(st.a), p = now / 48;
+		for (let i = 1; i < 5; i++) { // the dust it kicks up
+			const f = (now / 320 + i / 4) % 1;
+			ctx.globalAlpha = (1 - f) * 0.35 * (1 - s.lift); ctx.fillStyle = '#dfe2ff';
+			ctx.beginPath(); ctx.arc(x - c * (20 + f * 60) * u, y - Math.sin(st.a) * (20 + f * 60) * u + (34 - f * 12) * u, (3 + f * 8) * u, 0, TAU); ctx.fill();
+		}
+		ctx.globalAlpha = 0.28 - s.lift * 0.12; ctx.fillStyle = '#000000';
+		ctx.beginPath(); ctx.ellipse(x, y + 40 * u, (26 + s.lift * 8) * u, 7 * u, 0, 0, TAU); ctx.fill();
+		ctx.globalAlpha = 1;
+		ctx.save();
+		ctx.translate(x, y - (s.lift * 34 + Math.abs(Math.sin(p)) * 4) * u);
+		if (c < 0) ctx.scale(-1, 1);
+		ctx.rotate(Math.sin(st.a) * 0.3 + Math.sin(p) * 0.05);
+		ctx.lineJoin = ctx.lineCap = 'round';
+		for (const m of [0, Math.PI]) { const fx = Math.sin(p + m) * 17 - 2, fy = 38 - Math.max(0, Math.cos(p + m)) * 13; for (const [col, k] of [[HL, 7], ['#ff9b1a', 4]]) { line(u, col, k, [-2, 20, fx * 0.4 - 5, 29, fx, fy]); line(u, col, k, [fx - 5, fy + 1, fx, fy, fx + 9, fy]); } }
+		for (const [tx, ty] of [[-50, -8], [-52, -22], [-43, -34]]) { curve(u, [-18, 10, tx, ty + 14, tx, ty, tx + 14, ty - 2, -14, -10]); ink('#e6ecff', HL, w); }
+		curve(u, [-28, 2, -24, 28, 4, 26, 32, 24, 31, -2, 34, -10, 35, -24, 24, -36, 13, -24, 8, -8, -8, -8, -24, -10, -28, 2]); ink('#ffffff', HL, w); // body, neck and head in one
+		for (const [cx, cy, r] of [[17, -34, 5], [24, -38, 6], [31, -34, 5]]) { disc(u, cx, cy, r); ink('#e0201c', HL, w * 0.8); }
+		curve(u, [14, -24, 14, -36, 24, -36, 35, -36, 35, -22, 28, -16, 14, -24]); ink('#ffffff');
+		poly(u, [33, -27, 48, -21, 33, -16]); ink('#ff9b1a', HL, w * 0.8);
+		disc(u, 34, -9, 4, 6); ink('#e0201c', HL, w * 0.8);
+		disc(u, 27, -25, 5); ink('#ffffff', HL, w * 0.6); disc(u, 28.5, -25, 2.4); ink(HL); // wide awake
+		ctx.save(); ctx.translate(-4 * u, 2 * u); ctx.rotate(s.lift > 0.3 ? -0.9 + Math.sin(now / 35) * 0.9 : Math.sin(p) * 0.25);
+		curve(u, [8, -4, 4, 14, -14, 13, -28, 11, -30, -2, -14, -10, 8, -4]); ink('#e6ecff', HL, w); line(u, '#aab4d6', 2, [-22, 3, -8, 6]);
+		ctx.restore();
+		ctx.restore();
+	}
 
 	/* the first trails: twinkling stars, flames and bubbles along the path in SX and SY */
 	function drawOldTrail(trail, pn, r, now, zd) {
@@ -1464,7 +1578,27 @@
 		laurel: function (u, w) { for (const m of [-1, 1]) for (let i = 0; i < 6; i++) { const a = 0.25 + i * 0.24; ctx.save(); ctx.translate(m * Math.cos(a) * 34 * u, (6 - Math.sin(a) * 26) * u); ctx.rotate(m * (a + 0.4)); disc(u, 0, 0, 4.5, 9); ink('#ffd23f', '#8a5a00', 1.5 * u); ctx.restore(); } },
 		triplecrown: function (u, w, now) { for (let i = 0; i < 3; i++) { const s = 1 - i * 0.24, y = -i * 19 + Math.sin(now / 300 - i) * 1.5; poly(u, [-24 * s, y, -27 * s, y - 18, -12 * s, y - 9, 0, y - 23, 12 * s, y - 9, 27 * s, y - 18, 24 * s, y]); ink(['#ffd23f', '#e6ecf5', '#ffb07a'][i], '#6a4300', 2.5 * u); disc(u, 0, y - 5, 3.2); ink(['#e0201c', '#3ec7ff', '#2f9e44'][i]); } },
 		burger: function (u, w) { curve(u, [-28, 2, -26, 8, 0, 8, 26, 8, 28, 2]); ink('#d9954a', HL, w); bar(u, -29, -6, 58, 9); ink('#6a3416', HL, w); poly(u, [-31, -6, -20, -2, -8, -7, 4, -2, 16, -7, 31, -4, 30, -11, -30, -11]); ink('#5ce065', HL, 1.5 * u); bar(u, -28, -14, 56, 5); ink('#ffd23f'); dome(u, -13, 29, 24); ink('#e8a85a', HL, w); for (const [x, y] of [[-14, -24], [0, -30], [13, -24], [-3, -21]]) { disc(u, x, y, 2.6, 1.6); ink('#fff3dc'); } },
-		pimphat: function (u, w, now) { ctx.rotate(-0.1); ctx.save(); ctx.translate(-20 * u, -14 * u); ctx.rotate(-0.5 + Math.sin(now / 350) * 0.08); curve(u, [0, 4, -20, -20, -8, -52, 14, -24, 0, 4]); ink('#ff5cc8', HL, w); line(u, '#ffd1ec', 2.5, [0, 2, -5, -40]); ctx.restore(); curve(u, [-24, 2, -28, -40, -12, -42, 0, -32, 12, -42, 28, -40, 24, 2]); ink('#8a35e0', HL, w); poly(u, [-25, -15, 25, -15, 24, 0, -24, 0]); ink('#ffd23f', HL, 2 * u); for (let i = 0; i < 6; i++) { disc(u, -19 + i * 7.6, -9 + (i % 2) * 4, 2.6, 2); ink('#5a2e10'); } curve(u, [-58, -8, -34, 2, 0, -2, 34, 2, 58, -8, 44, 12, 0, 12, -44, 12, -58, -8]); ink('#a24cf5', HL, w); }
+		pimphat: function (u, w, now) { ctx.rotate(-0.1); ctx.save(); ctx.translate(-20 * u, -14 * u); ctx.rotate(-0.5 + Math.sin(now / 350) * 0.08); curve(u, [0, 4, -20, -20, -8, -52, 14, -24, 0, 4]); ink('#ff5cc8', HL, w); line(u, '#ffd1ec', 2.5, [0, 2, -5, -40]); ctx.restore(); curve(u, [-24, 2, -28, -40, -12, -42, 0, -32, 12, -42, 28, -40, 24, 2]); ink('#8a35e0', HL, w); poly(u, [-25, -15, 25, -15, 24, 0, -24, 0]); ink('#ffd23f', HL, 2 * u); for (let i = 0; i < 6; i++) { disc(u, -19 + i * 7.6, -9 + (i % 2) * 4, 2.6, 2); ink('#5a2e10'); } curve(u, [-58, -8, -34, 2, 0, -2, 34, 2, 58, -8, 44, 12, 0, 12, -44, 12, -58, -8]); ink('#a24cf5', HL, w); },
+		football: function (u, w) {
+			for (const p of [[42, 34, 62, 36, 62, 62, 20, 74], [52, 35, 52, 66], [4, 52, 30, 54, 62, 50]]) { line(u, HL, 8, p); line(u, '#c3cad6', 4, p); } // the face guard
+			ctx.beginPath(); ctx.arc(4 * u, 38 * u, 52 * u, Math.PI * 0.72, Math.PI * 1.86); ctx.quadraticCurveTo(20 * u, 8 * u, -16 * u, 10 * u); ctx.quadraticCurveTo(-10 * u, 40 * u, -22 * u, 74 * u); ctx.closePath(); ink('#e0201c', HL, w);
+			ctx.beginPath(); ctx.arc(4 * u, 38 * u, 47 * u, Math.PI * 1.08, Math.PI * 1.8); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 7 * u; ctx.stroke();
+			disc(u, -30, 42, 7); ink('#5a0a0a', HL, 2 * u);
+		},
+		army: function (u, w) {
+			line(u, HL, 7, [-36, 10, -30, 60, 0, 82]); line(u, '#6b5a34', 4, [-36, 10, -30, 60, 0, 82]);
+			dome(u, 10, 45, 44); ink('#5c6b34', HL, w);
+			ctx.save(); dome(u, 10, 45, 44); ctx.clip();
+			for (const [x, y, a, b, c] of [[-26, -4, 15, 8, '#3f4a22'], [8, -22, 17, 8, '#3f4a22'], [30, 0, 13, 9, '#3f4a22'], [-8, 2, 12, 6, '#8a8b5a'], [-14, -24, 9, 5, '#8a8b5a'], [22, -12, 8, 5, '#2e2716']]) { disc(u, x, y, a, b); ink(c); }
+			ctx.restore();
+			curve(u, [-50, 6, -30, 2, 0, 2, 34, 2, 54, 8, 50, 18, 34, 14, 0, 12, -44, 18, -50, 6]); ink('#4d5a2b', HL, w);
+		},
+		bow: function (u, w, now) {
+			ctx.translate(-10 * u, -2 * u); ctx.rotate(-0.22 + Math.sin(now / 420) * 0.04);
+			for (const m of [-1, 1]) { curve(u, [0, 0, m * 10, 24, m * 26, 26, m * 18, 14, m * 14, 2, 0, 0]); ink('#ff7ab8', HL, w); }
+			for (const m of [-1, 1]) { curve(u, [0, -4, m * 20, -34, m * 40, -24, m * 48, 2, m * 34, 14, m * 18, 14, 0, -4]); ink('#ff8fc8', HL, w); curve(u, [m * 6, -4, m * 22, -18, m * 32, -12, m * 34, 2, m * 6, -4]); ink('#e0559a'); }
+			disc(u, 0, -3, 9, 10); ink('#ffb3dc', HL, w);
+		}
 	};
 	const HAT_KEYS = Object.keys(HATS);
 
@@ -1499,9 +1633,13 @@
 		ak47: function (u, w, L) { ctx.translate(-4 * u, 0); poly(u, [-34, -8, -6, -8, -6, 3, -32, 14]); ink('#a8602a', L, w); poly(u, [0, 4, 10, 4, 5, 24, -6, 24]); ink('#a8602a', L, w); curve(u, [18, 4, 19, 24, 34, 36, 40, 34, 45, 28, 34, 20, 33, 4]); ink('#5a6278', L, w); line(u, '#8a92a3', 2, [26, 12, 30, 21, 36, 28]); bar(u, 58, -8, 34, 5); ink('#5a6278', L, w); poly(u, [80, -8, 82, -19, 86, -19, 87, -8]); ink('#5a6278', L, 2 * u); bar(u, -8, -10, 48, 14); ink('#5a6278', L, w); bar(u, -4, -15, 40, 6); ink('#8a92a3', L, 2 * u); bar(u, 40, -13, 26, 7); ink('#c87a3a', L, 2 * u); bar(u, 38, -6, 28, 9); ink('#a8602a', L, w); },
 		noodles: function (u, w, L, now) { for (const m of [-1, 1]) { const p = []; for (let i = 0; i < 13; i++) p.push(m * (42 + i * 4.2 + Math.cos(now / 130 - i * 0.55) * i * 0.6), 14 - i * 2.6 + Math.sin(now / 130 - i * 0.55 + m) * (3 + i * 1.1)); line(u, L, 14, p); line(u, '#ffcf33', 8, p); const x = p[24], y = p[25], a = Math.atan2(y - p[21], x - p[20]); ctx.save(); ctx.translate(x * u, y * u); ctx.rotate(a); puffs(u, w, '#ffffff', [[5, 0, 9], [16, -7, 4.5], [18, 0, 4.5], [16, 7, 4.5], [4, -m * 11, 4.5]]); ctx.restore(); } },
 		shades: function (u, w, L) { poly(u, [-47, -31, 45, -31, 45, -24, 41, -24, 41, -13, 37, -13, 37, -8, 13, -8, 13, -13, 9, -13, 9, -22, 1, -22, 1, -13, -3, -13, -3, -8, -27, -8, -27, -13, -31, -13, -31, -24, -47, -24]); ink('#101018', '#000000', 2 * u); for (const x of [-26, 14]) for (const [a, b] of [[0, 0], [4, 4], [8, 8], [8, 0], [12, 4]]) { bar(u, x + a, -26 + b, 4, 4); ink('#ffffff'); } },
-		candycane: function (u, w, L) { ctx.translate(34 * u, 18 * u); ctx.rotate(-0.2); ctx.lineCap = 'butt'; for (const [c, t] of [[L, 17], ['#ffffff', 11], ['#e0201c', 11]]) { const e = c === L ? 3 : 0; if (c === '#e0201c') ctx.setLineDash([7 * u, 7 * u]); ctx.beginPath(); ctx.moveTo((-4 - e) * u, 0); ctx.lineTo(42 * u, 0); ctx.arc(42 * u, -16 * u, 16 * u, Math.PI / 2, -Math.PI / 2, true); ctx.lineTo((36 - e) * u, -32 * u); ctx.strokeStyle = c; ctx.lineWidth = t * u; ctx.stroke(); } ctx.setLineDash(EMPTY); }
+		candycane: function (u, w, L) { ctx.translate(34 * u, 18 * u); ctx.rotate(-0.2); ctx.lineCap = 'butt'; for (const [c, t] of [[L, 17], ['#ffffff', 11], ['#e0201c', 11]]) { const e = c === L ? 3 : 0; if (c === '#e0201c') ctx.setLineDash([7 * u, 7 * u]); ctx.beginPath(); ctx.moveTo((-4 - e) * u, 0); ctx.lineTo(42 * u, 0); ctx.arc(42 * u, -16 * u, 16 * u, Math.PI / 2, -Math.PI / 2, true); ctx.lineTo((36 - e) * u, -32 * u); ctx.strokeStyle = c; ctx.lineWidth = t * u; ctx.stroke(); } ctx.setLineDash(EMPTY); },
+		eyepatch: function (u, w, L) { line(u, L, 4, [-46, -30, 12, -22]); line(u, L, 4, [32, -26, 42, -32]); curve(u, [6, -26, 22, -34, 37, -26, 39, -6, 23, -3, 5, -6, 6, -26]); ink('#1c1c28', L, w); line(u, '#5a5a70', 2, [13, -22, 21, -25]); },
+		monocle: function (u, w, L, now) { const s = Math.sin(now / 380) * 3; ctx.beginPath(); ctx.moveTo(8 * u, -8 * u); ctx.quadraticCurveTo((-6 + s) * u, 26 * u, -30 * u, 34 * u); ctx.strokeStyle = '#c8901c'; ctx.lineWidth = 2.5 * u; ctx.stroke(); disc(u, 22, -19, 18); ink('rgba(200, 235, 255, 0.35)', '#8a5a00', 7 * u); disc(u, 22, -19, 18); ctx.strokeStyle = '#ffd23f'; ctx.lineWidth = 4 * u; ctx.stroke(); line(u, 'rgba(255,255,255,0.9)', 3, [13, -22, 21, -30]); },
+		mustache: function (u, w, L) { ctx.scale(0.8, 0.9); for (const m of [-1, 1]) { ctx.beginPath(); ctx.moveTo(22 * u, 0); ctx.bezierCurveTo((22 + m * 8) * u, -10 * u, (22 + m * 20) * u, -4 * u, (22 + m * 26) * u, 4 * u); ctx.bezierCurveTo((22 + m * 32) * u, 10 * u, (22 + m * 42) * u, 2 * u, (22 + m * 34) * u, -8 * u); ctx.bezierCurveTo((22 + m * 52) * u, -4 * u, (22 + m * 44) * u, 20 * u, (22 + m * 26) * u, 16 * u); ctx.bezierCurveTo((22 + m * 12) * u, 14 * u, (22 + m * 4) * u, 8 * u, 22 * u, 8 * u); ctx.closePath(); ink('#3a2010', L, 2 * u); } },
+		glasses: function (u, w, L) { line(u, L, 5, [-46, -26, -26, -21]); line(u, L, 5, [2, -20, 8, -20]); for (const x of [-12, 22]) { ctx.beginPath(); ctx.roundRect((x - 15) * u, -33 * u, 30 * u, 27 * u, 9 * u); ink('rgba(200, 235, 255, 0.3)', L, 5 * u); line(u, 'rgba(255,255,255,0.85)', 2.5, [x - 8, -20, x - 1, -28]); } }
 	};
-	const CARRY_KEYS = Object.keys(CARRY), WORN = { noodles: 1, shades: 1, candycane: 1 };
+	const CARRY_KEYS = Object.keys(CARRY), WORN = { noodles: 1, shades: 1, candycane: 1, eyepatch: 1, monocle: 1, mustache: 1, glasses: 1 };
 
 	/* ---------- pictures of the looks for the picker, drawn by the same code as the arena and just as alive ---------- */
 
@@ -1680,6 +1818,21 @@
 		ctx.restore();
 	}
 
+	/* the train's conductor cap: a tall flat top, a gold band and a badge, in the head's own frame (up is -y) */
+	function drawConductor(size) {
+		const u = size / 100, L = '#0a0c1e', w = 3 * u;
+		ctx.save();
+		ctx.translate(-6 * u, -36 * u);
+		ctx.lineJoin = 'round';
+		poly(u, [-25, 0, -23, -30, 23, -30, 25, 0]); ink('#22346e', L, w);
+		disc(u, 0, -30, 24, 6); ink('#3a51a0', L, w); // the flat top
+		bar(u, -26, -11, 52, 10); ink('#ffd23f', '#8a5a00', 1.5 * u);
+		disc(u, 16, 2, 25, 5.5); ink('#14162c', L, w); // the peak, out in front
+		disc(u, 0, -16, 8.5); ink('#ffe98a', '#8a5a00', 2 * u);
+		poly(u, [-4, -15, -4, -20, -1, -20, -1, -17, 5, -17, 5, -12, -4, -12]); ink('#8a5a00'); // a little engine on it
+		ctx.restore();
+	}
+
 	/* the ninja's red headband with its knot fluttering behind, in the head's own frame */
 	function drawHeadband(size, now) {
 		const u = size / 100, w = Math.sin(now / 110) * 5 * u;
@@ -1762,6 +1915,14 @@
 			if (kind === 'mud') { // a few bubbles
 				ctx.fillStyle = 'rgba(60, 36, 14, 0.5)';
 				for (let b = 0; b < 9; b++) { const a = b * 2.4 + id, dd = (0.2 + (b % 4) * 0.2) * r, br = (6 + (b % 3) * 4) * zd * (0.8 + 0.2 * Math.sin(now / 400 + b)); ctx.beginPath(); ctx.arc(sx + Math.cos(a) * dd, sy + Math.sin(a) * dd, br, 0, Math.PI * 2); ctx.fill(); }
+			}
+			if (kind === 'microwave') { // the plate goes round and the waves come in
+				ctx.strokeStyle = col + '55'; ctx.lineWidth = 4 * zd;
+				ctx.beginPath(); ctx.arc(sx, sy, r * 0.62, 0, Math.PI * 2);
+				for (let b = 0; b < 3; b++) { const a = now / 1400 + b * 1.0472, c = Math.cos(a) * r * 0.62, n = Math.sin(a) * r * 0.62; ctx.moveTo(sx - c, sy - n); ctx.lineTo(sx + c, sy + n); }
+				ctx.stroke();
+				for (let b = 0; b < 3; b++) { const f = (now / 1500 + b / 3) % 1; ctx.globalAlpha = f * 0.6; ctx.beginPath(); for (let q = 0; q <= 90; q++) { const a = q / 90 * Math.PI * 2, l = r * (1 - f * 0.8) + Math.sin(q * 0.8378 + now / 90) * 9 * zd; ctx.lineTo(sx + Math.cos(a) * l, sy + Math.sin(a) * l); } ctx.stroke(); }
+				ctx.globalAlpha = 1;
 			}
 			ctx.font = '700 ' + Math.max(10, Math.round(30 * zd)) + 'px Fredoka, ui-rounded, system-ui, sans-serif';
 			ctx.textAlign = 'center';
@@ -1903,7 +2064,7 @@
 	/* a raid starting or ending: a big banner across the middle for a few seconds */
 	let bannerT = 0;
 	function announce(text) {
-		if (!playing) return; // nothing over the menus, only once you are in the arena
+		if (!playing && !watching) return; // nothing over the menus, only once you are in the arena
 		const el = $('banner');
 		el.textContent = text;
 		el.style.fontSize = el.style.whiteSpace = '';
@@ -1912,14 +2073,14 @@
 			el.style.whiteSpace = 'pre-line';
 			for (let px = parseFloat(getComputedStyle(el).fontSize); el.clientHeight > px * 2.5 + 20 && px > 13; px -= 1) el.style.fontSize = px - 1 + 'px';
 		}
-		el.className = /COPS/.test(text) ? 'on cops' : /DEMON|ring of fire/.test(text) ? 'on demon' : /BULL/.test(text) ? 'on bull' : /THE VOID/.test(text) ? 'on void' : /BLACK HOLE/.test(text) ? 'on pit' : /GEM/.test(text) ? 'on gems' : /HUNTER/.test(text) ? 'on hunter' : /OCTOPUS/.test(text) ? 'on octo' : 'on';
-		if (/COPS/.test(text)) SFX.siren(); else if (/DEMON|BULL|HUNTER|OCTOPUS|BLACK HOLE/.test(text)) SFX.boom();
+		el.className = /COPS/.test(text) ? 'on cops' : /DEMON|ring of fire/.test(text) ? 'on demon' : /BULL/.test(text) ? 'on bull' : /THE VOID/.test(text) ? 'on void' : /BLACK HOLE/.test(text) ? 'on pit' : /GEM/.test(text) ? 'on gems' : /OUROBOROS/.test(text) ? 'on ouro' : /PARTY/.test(text) ? 'on party' : /HUNTER/.test(text) ? 'on hunter' : /OCTOPUS/.test(text) ? 'on octo' : /chicken/i.test(text) ? 'on chicken' : 'on';
+		if (/COPS/.test(text)) SFX.siren(); else if (/DEMON|BULL|HUNTER|OCTOPUS|BLACK HOLE/.test(text)) SFX.boom(); else if (/PARTY/.test(text)) SFX.join(); else if (/chicken/i.test(text)) SFX.cluck();
 		clearTimeout(bannerT);
 		bannerT = setTimeout(function () { el.className = ''; }, 4500);
 	}
 
 	function renderRaids(list) {
-		$('raid-line').textContent = list.map(function (k) { return { cop: '🚨 cops on the board', demon: '😈 demon on the board', bullworm: '🪱 bull worm on the board', huntworm: '🎯 hunter worm on the board', octopus: '🐙 octopus snake on the board', pit: '🕳️ black hole is open' }[k] || ''; }).join(' · ');
+		$('raid-line').textContent = list.map(function (k) { return { cop: '🚨 cops on the board', demon: '😈 demon on the board', bullworm: '🪱 bull worm on the board', huntworm: '🎯 hunter worm on the board', octopus: '🐙 octopus snake on the board', pit: '🕳️ black hole is open', party: '🪩 party mode', chicken: '🐔 the chicken is loose' }[k] || ''; }).join(' · ');
 	}
 
 	function renderCrown() {
@@ -2017,11 +2178,11 @@
 		for (let i = 0; i < LIST.length; i++) {
 			const s = LIST[i], st = s.draw;
 			if (s.arm) continue;
-			const x = st.x * zd + hx, y = st.y * zd + hy + st.r * zd * (s.bot === KIND.octopus ? 1.15 : 1.6) + 14 * k;
+			const x = st.x * zd + hx, y = st.y * zd + hy + st.r * zd * (s.bot === KIND.octopus ? 1.15 : s.bot === KIND.chicken ? 2.6 : 1.6) + 14 * k;
 			if (x < -100 || y < -40 || x > cw + 100 || y > ch + 40) continue;
 			ctx.fillStyle = 'rgba(0,0,0,0.45)';
 			ctx.fillText(s.name, x, y + 2 * k);
-			ctx.fillStyle = s.bot === KIND.cop ? '#8fb8ff' : s.bot === KIND.demon ? '#ff5a5a' : s.bot === KIND.constrictor ? '#8dff8d' : s.bot === KIND.bullworm ? '#ffb3c8' : s.bot === KIND.huntworm ? '#ffd27a' : s.bot ? '#dfe2ff' : '#ffffff';
+			ctx.fillStyle = s.bot === KIND.cop ? '#8fb8ff' : s.bot === KIND.demon ? '#ff5a5a' : s.bot === KIND.constrictor ? '#8dff8d' : s.bot === KIND.bullworm ? '#ffb3c8' : s.bot === KIND.huntworm ? '#ffd27a' : s.bot === KIND.chicken ? '#ffe14d' : s.bot ? '#dfe2ff' : '#ffffff';
 			ctx.fillText(s.name, x, y);
 			if (s.id === nemesis) { // the one that killed you last
 				const ny = st.y * zd + hy - st.r * zd * 2.4 - 8 * k;
@@ -2047,7 +2208,7 @@
 		const flash = Math.floor(performance.now() / 250) % 2;
 		for (const [x, y, id, kind] of miniList) { // cops and the demon, always
 			if (!kind || id === myId) continue;
-			mx.fillStyle = kind === KIND.cop ? (flash ? '#ff3344' : '#3377ff') : kind === KIND.bullworm ? '#ff9ecf' : kind === KIND.huntworm ? '#ffb020' : kind === KIND.octopus ? '#b16cff' : '#ff2a1a';
+			mx.fillStyle = kind === KIND.cop ? (flash ? '#ff3344' : '#3377ff') : kind === KIND.bullworm ? '#ff9ecf' : kind === KIND.huntworm ? '#ffb020' : kind === KIND.octopus ? '#b16cff' : kind === KIND.chicken ? '#ffffff' : '#ff2a1a';
 			mx.strokeStyle = '#ffffff'; mx.lineWidth = 2;
 			mx.beginPath(); mx.arc(c + x * 50 * k, c + y * 50 * k, kind === KIND.cop ? 7 : kind === KIND.bullworm ? 11 : kind === KIND.octopus ? 14 : 9, 0, Math.PI * 2); mx.fill(); mx.stroke();
 		}
@@ -2077,11 +2238,12 @@
 		let rank = '-';
 		topList.forEach(function (t, i) {
 			const li = document.createElement('li');
-			li.textContent = t[0];
+			li.textContent = t[0]; li.dataset.id = t[2];
 			const sp = document.createElement('span');
 			sp.textContent = t[1];
 			li.appendChild(sp);
 			if (t[2] === myId) { li.className = 'me'; rank = i + 1; }
+			if (watching && t[2] === watchId) li.className = 'me';
 			ol.appendChild(li);
 		});
 		if (rank === '-' && myId !== null) {
@@ -2207,9 +2369,111 @@
 		ctx.restore();
 	}
 
+	/* swallowed by the black hole: the body is whipped into orbit around it, spins faster and faster, is ripped to pieces, and the pieces go in one by one */
+	const SINK = 3000; // ms
+	function sink(s, now) {
+		if (!s || s.pn < 2) return;
+		const L = s.hist[(s.hs + s.hn - 1) % HIST], r = L.r, rim = Math.max(60, pit[0]), look = s.look, bits = [];
+		const dir = L.x * Math.sin(L.a) - L.y * Math.cos(L.a) < 0 ? -1 : 1, step = Math.max(1, Math.ceil(s.pn / 130));
+		const a0 = Math.atan2(L.y, L.x);
+		let a = a0;
+		for (let i = 0; i < s.pn; i += step) {
+			const x = s.px[(s.ph + i) & s.mask], y = s.py[(s.ph + i) & s.mask];
+			a += wrap(Math.atan2(y, x) - a);
+			const k = bits.length;
+			bits.push({ a: a, l: Math.hypot(x, y), to: a0 - dir * k * Math.max(SEG, r * 0.7) / (rim * 1.5), i: i, wide: 1.35 + k / 260 + Math.random() * 0.12, rip: 0.36 + Math.random() * 0.2, own: Math.random() - 0.5, out: Math.random(), fall: 0.68 + Math.random() * 0.24 });
+		}
+		sinking.push({ t0: now, r: r, dir: dir, bits: bits, col: s.color, face: s.face, skin: look ? look[0] : 0, paint: look && look[5] || 0 });
+	}
+
+	function drawSinking(now, zd, cw, ch) {
+		const cx = cw / 2 - camX * zd, cy = ch / 2 - camY * zd, rim = Math.max(60, pitR);
+		for (let q = sinking.length - 1; q >= 0; q--) {
+			const s = sinking[q], f = (now - s.t0) / SINK, d = Math.max(2, Math.round(s.r * 2 * zd));
+			if (f >= 1) { sinking.splice(q, 1); continue; }
+			const whip = part(f, 0, 0.3), spin = s.dir * 44 * f * f; // about seven turns, most of them at the end
+			for (let k = s.bits.length - 1; k >= 0; k--) {
+				const b = s.bits[k], head = k === 0, rip = part(f, b.rip, b.rip + 0.3), end = head ? 0.8 : b.fall, fall = Math.max(0, Math.min(1, (f - end) / (1 - end) * (head ? 1 : 1.6)));
+				if (fall >= 1) continue;
+				const l = (b.l + (rim * (b.wide + rip * b.out * 0.9) - b.l) * whip) * (1 - fall * fall) + rim * 0.5 * fall * fall;
+				const a = b.a + (b.to - b.a) * whip + spin * (1 + fall * 0.3) + b.own * rip * 5, x = cx + Math.cos(a) * l * zd, y = cy + Math.sin(a) * l * zd, col = s.paint ? paintAt(s.paint, now, b.i) : s.col;
+				if (f > 0.15 && l > 1) { // speed streak behind it
+					const len = Math.min(1.3, f * 1.4) * s.dir;
+					ctx.globalAlpha = 0.28 * (1 - fall); ctx.strokeStyle = k % 4 ? col : '#fff2d8'; ctx.lineWidth = Math.max(1, d * (k % 4 ? 0.35 : 0.12)); ctx.lineCap = 'round';
+					ctx.beginPath(); ctx.arc(cx, cy, l * zd, a - len, a, len < 0); ctx.stroke();
+				}
+				ctx.globalAlpha = 1;
+				const long = 1 + rip * 0.9 + fall * 1.5; // stretched out along its way
+				ctx.setTransform(1, 0, 0, 1, x, y);
+				if (head) {
+					if (s.face) { const z = s.r * 3.4 * zd * (1 - fall * 0.7); ctx.rotate(a * 2.3); ctx.drawImage(s.face, -z / 2, -z / 2, z, z); }
+				} else {
+					ctx.rotate(a + Math.PI / 2); ctx.scale(long * (1 - fall * 0.5), (1 - fall * 0.5) / Math.sqrt(long));
+					ctx.drawImage(s.skin ? skinSprite(s.skin, col, d, b.i) : segSprite(col, d), -d / 2, -d / 2);
+				}
+				ctx.setTransform(1, 0, 0, 1, 0, 0);
+			}
+		}
+	}
+
+	/* party mode: the floor turns into a dance floor. Two beats a second at most, and slow and soft for people who asked for less motion */
+	let partyAmt = 0, partyBeat = 0;
+	function beatMs() { return calm.matches ? 3000 : 500; }
+	function beat(now) { const f = (now % beatMs()) / beatMs(); return calm.matches ? 0 : Math.min(1, f * 6) * (1 - f); }
+	function drawParty(now, fdt, zd, cw, ch) {
+		partyAmt += ((party ? 1 : 0) - partyAmt) * (1 - Math.exp(-fdt / 600));
+		if (partyAmt < 0.02) { partyAmt = 0; return; }
+		const n = Math.floor(now / beatMs()), f = (now % beatMs()) / beatMs(), hx = cw / 2 - camX * zd, hy = ch / 2 - camY * zd, big = Math.max(cw, ch);
+		ctx.save();
+		ctx.beginPath(); ctx.arc(hx, hy, ARENA_R * zd, 0, Math.PI * 2); ctx.clip();
+		// a slow wash of color over everything, breathing with the beat
+		ctx.globalAlpha = partyAmt * (0.2 + 0.14 * beat(now));
+		for (let i = 0; i < 3; i++) {
+			const a = now / 1500 + i * 2.1, x = cw / 2 + Math.cos(a) * cw * 0.4, y = ch / 2 + Math.sin(a * 1.3) * ch * 0.4, g = ctx.createRadialGradient(x, y, 0, x, y, big * 0.55), c = hue(now / 12 + i * 120);
+			g.addColorStop(0, c); g.addColorStop(1, c + '00');
+			ctx.fillStyle = g; ctx.fillRect(0, 0, cw, ch);
+		}
+		// tiles of the floor lighting up, other ones every beat, on the same grid drawBackground lays
+		const tw = hexTile.width, th = hexTile.height, ox = Math.round(hx), oy = Math.round(hy), R = (HEX - 2) * zd, H2 = R * Math.sqrt(3) / 2, lit = [[], [], [], [], [], []];
+		for (let i = Math.floor(-ox / tw) - 1; i * tw + ox < cw + tw; i++) for (let j = Math.floor(-oy / th) - 1; j * th + oy < ch + th; j++) for (let q = 0; q < 2; q++) {
+			const v = Math.abs(Math.sin(i * 12.9898 + j * 78.233 + q * 37.7 + n * 4.137) * 43758.5453) % 1;
+			if (v < 0.3) lit[Math.floor(v * 20)].push(ox + (i + q / 2) * tw, oy + (j + q / 2) * th);
+		}
+		ctx.globalAlpha = partyAmt * 0.6 * Math.min(1, f * 5) * (1 - f);
+		for (let c = 0; c < 6; c++) {
+			ctx.fillStyle = hue(c * 60 + n * 25); ctx.beginPath();
+			for (let k = 0; k < lit[c].length; k += 2) {
+				const x = lit[c][k], y = lit[c][k + 1];
+				ctx.moveTo(x + R, y); ctx.lineTo(x + R / 2, y + H2); ctx.lineTo(x - R / 2, y + H2); ctx.lineTo(x - R, y); ctx.lineTo(x - R / 2, y - H2); ctx.lineTo(x + R / 2, y - H2);
+			}
+			ctx.fill();
+		}
+		for (let i = 0; i < 3; i++) { // rings pulsing out from the middle of the screen
+			const e = (f + i) / 3;
+			ctx.globalAlpha = partyAmt * 0.4 * (1 - e); ctx.strokeStyle = hue((n - i) * 70); ctx.lineWidth = (30 * (1 - e) + 4) * zd;
+			ctx.beginPath(); ctx.arc(cw / 2, ch / 2, e * big * 0.65, 0, Math.PI * 2); ctx.stroke();
+		}
+		ctx.restore();
+		if (party && !calm.matches && n !== partyBeat) { partyBeat = n; burst(camX + (Math.random() - 0.5) * cw / zd, camY + (Math.random() - 0.5) * ch / zd, COLORS[0], 1, now); } // confetti
+	}
+
 	const LIST = [];
 	function bySize(a, b) { return a.draw.score - b.draw.score; }
-	let miniAt = 0;
+	let miniAt = 0, nearAt = 0, viewZ = 1; // viewZ: css pixels per unit in the last frame
+
+	/* the ones you can hear coming, louder the closer their head is */
+	const EARSHOT = { cop: 1000, train: 1000, constrictor: 800, demon: 1100 };
+	function listen(at) {
+		for (const kind in EARSHOT) {
+			let d = 1;
+			if (at) for (const o of LIST) if (o.bot === KIND[kind]) {
+				d = Math.min(d, Math.hypot(o.draw.x - at.x, o.draw.y - at.y) / EARSHOT[kind]);
+				if (kind === 'train') for (let i = 0; i < o.pn; i += 4) { const j = (o.ph + i) & o.mask; d = Math.min(d, Math.hypot(o.px[j] - at.x, o.py[j] - at.y) / EARSHOT.train); } // all of its cars rattle by
+			}
+			SFX.hear(kind, Math.pow(1 - d, 1.5));
+		}
+		SFX.hear('microwave', at && zoneAt(at.x, at.y) === 'microwave' ? 1 : 0);
+	}
 
 	function render(now) {
 		requestAnimationFrame(render);
@@ -2226,6 +2490,7 @@
 
 		// your own snake: predicted head, the correction from each new server state eased out over ~100ms
 		const me = myId !== null ? snakes.get(myId) : null;
+		const seen = watching ? snakes.get(watchId) : null, eye = seen ? stateAt(seen, T) : null; // observe mode: who the camera is on
 		let mine = null;
 		if (me && me.hn) {
 			if (!ouro) predict(me, now);
@@ -2236,6 +2501,9 @@
 			setDraw(mine, L);
 			mine.x = pred.x + pred.offX; mine.y = pred.y + pred.offY; mine.a = pred.a + pred.offA; mine.k = Infinity;
 			camX = mine.x; camY = mine.y;
+		} else if (eye) {
+			const far = Math.hypot(eye.x - camX, eye.y - camY) > 1200, q = far ? 1 : 1 - Math.exp(-fdt / 90);
+			camX += (eye.x - camX) * q; camY += (eye.y - camY) * q;
 		} else {
 			camX += (camT[0] - camX) * 0.08; camY += (camT[1] - camY) * 0.08;
 		}
@@ -2246,19 +2514,21 @@
 		}
 
 		if (OFF.has('floor')) { ctx.fillStyle = '#0d1330'; ctx.fillRect(0, 0, cw, ch); } else drawBackground(zd, cw, ch);
+		if (m < 0.5) drawParty(now, fdt, zd, cw, ch);
 		drawZones(now, zd, cw, ch);
 		pitR += (pit[0] - pitR) * (1 - Math.exp(-fdt / 250)); pitReach += (pit[1] - pitReach) * (1 - Math.exp(-fdt / 250));
 		if (m < 0.5) drawPit(now, zd, cw, ch, false);
-		if (!OFF.has('orbs') && m < 0.5) drawOrbs(now, zd, cw, ch);
+		if (!OFF.has('orbs') && m < 0.5) drawOrbs(now, fdt, zd, cw, ch);
 		drawHazards(now, zd, cw, ch);
 		drawPowers(now, zd, cw, ch);
 		LIST.length = 0;
 		for (const s of snakes.values()) if (s !== me && stateAt(s, T)) LIST.push(s);
 		LIST.sort(bySize);
-		if (mine && playing && !ouro && now > sirenAt) for (const o of LIST) if (o.bot === KIND.cop && Math.hypot(o.draw.x - mine.x, o.draw.y - mine.y) < 700) { SFX.siren(); sirenAt = now + 4000; break; }
+		if (now - nearAt > 100) { nearAt = now; listen(ouro ? null : mine && playing ? mine : eye); }
 		if (!OFF.has('snakes')) for (let i = 0; i < LIST.length; i++) {
 			const s = LIST[i];
-			if (s.bot === KIND.octopus) drawOcto(s, s.draw, now, zd, cw, ch);
+			if (s.bot === KIND.chicken) drawChicken(s, s.draw, now, zd, cw, ch);
+			else if (s.bot === KIND.octopus) drawOcto(s, s.draw, now, zd, cw, ch);
 			else if (s.arm) drawArm(s, s.draw, now, zd, cw, ch);
 			else if (ouro && s.id === ouro.id) { // the train, fat enough to see from up there, shorter as it turns into gems
 				const p = dissolved(now);
@@ -2266,17 +2536,20 @@
 			} else drawSnake(s, s.draw, now, false, zd, cw, ch);
 		}
 		if (mine) drawSnake(me, mine, now, true, zd, cw, ch);
+		if (sinking.length && m < 0.5) drawSinking(now, zd, cw, ch);
 		if (m < 0.5) drawPit(now, zd, cw, ch, true, mine);
 		drawDoors(now, zd, cw, ch, true);
 		aimDoors(now, fdt, mine);
 		if (parts.length) drawParts(now, zd, cw, ch);
 		drawTrip(mine && playing && (mine.fx & FX.lsd), now, fdt, cw, ch);
+		drawGlitch(mine && playing && zoneAt(mine.x, mine.y) === 'microwave', now, fdt, cw, ch);
 		if (ouro) drawOuro(now, m, mine, zd, cw, ch);
 		else if (!OFF.has('names')) drawNames(zd, cw, ch);
 		ctx.setTransform(DPR * RS, 0, 0, DPR * RS, 0, 0);
 		drawFxHud(now);
 		ctx.setTransform(1, 0, 0, 1, 0, 0);
-		if (now - miniAt > 100) { drawMini(mine); miniAt = now; }
+		if (now - miniAt > 100) { drawMini(mine || eye); miniAt = now; }
+		viewZ = zd / (DPR * RS);
 		steer(now);
 		if (mine && playing && !ouro) {
 			const edge = ARENA_R - Math.hypot(mine.x, mine.y);
@@ -2322,6 +2595,7 @@
 		const me = snakes.get(myId);
 		const dt = Math.min(0.1, (now - lastSteer) / 1000);
 		lastSteer = now;
+		if (sentA === null && pred.ok) angle = pred.a; // just spawned: straight on until something steers
 		if (useKeys) {
 			// turn the wanted heading at the snake's own turn rate (same formula as the server) while a key is held
 			const last = me && me.hn ? me.hist[(me.hs + me.hn - 1) % HIST] : null;
@@ -2358,6 +2632,11 @@
 			if (!e.repeat && performance.now() - deadShown > AGAIN_GUARD) join(); // a boost key still held from the last life won't respawn
 			return;
 		}
+		if (watching) {
+			const go = { ArrowLeft: function () { nextWatch(-1); }, ArrowRight: function () { nextWatch(1); }, ArrowUp: function () { zoomWatch(1.25); }, ArrowDown: function () { zoomWatch(0.8); }, Equal: function () { zoomWatch(1.25); }, Minus: function () { zoomWatch(0.8); }, NumpadAdd: function () { zoomWatch(1.25); }, NumpadSubtract: function () { zoomWatch(0.8); }, Escape: showMenu }[e.code];
+			if (go) { e.preventDefault(); go(); }
+			return;
+		}
 		if (!playing || e.target.tagName === 'INPUT') return;
 		if (BOOST.includes(e.code)) { keyBoost = true; e.preventDefault(); }
 		if (LEFT.includes(e.code) || RIGHT.includes(e.code)) { held[e.code] = true; if (!useKeys) keysFresh = true; useKeys = true; e.preventDefault(); }
@@ -2371,6 +2650,7 @@
 		// the first finger down on the arena is the thumbstick: its start point is the centre and the drag sets the heading.
 		// Dragging past the ring pulls the centre along, letting go keeps the snake on its last heading. A second finger boosts.
 		e.preventDefault();
+		if (watching) { watchTouch(e); return; }
 		const t = e.targetTouches; // only fingers on the arena, not one resting on the boost button
 		let f = null;
 		for (let i = 0; i < t.length; i++) if (joy && t[i].identifier === joy.id) f = t[i];
@@ -2406,11 +2686,76 @@
 	bb.addEventListener('touchstart', function (e) { e.preventDefault(); keyBoost = true; bb.classList.add('on'); }, { passive: false });
 	bb.addEventListener('touchend', function (e) { e.preventDefault(); keyBoost = false; bb.classList.remove('on'); }, { passive: false });
 
+	/* ---------- observe mode: watch the arena without playing ---------- */
+
+	function sendWatch() { send({ t: 'watch', id: watchId, z: Math.round(wide * 1000) / 1000 }); }
+	function follow(id) { watchId = id; sendWatch(); }
+	function startWatch() {
+		SFX.unlock();
+		overlay('');
+		watching = true; watchId = 0; wide = 1;
+		$('watch').hidden = $('sound').hidden = false;
+		document.body.classList.add('watching');
+		SFX.music(true);
+		sendWatch();
+	}
+	function stopWatch() {
+		if (!watching) return;
+		watching = false;
+		$('watch').hidden = true;
+		$('banner').className = '';
+		document.body.classList.remove('watching');
+		send({ t: 'watch' });
+	}
+	function nextWatch(by) { // up and down the ranking
+		if (!miniList.length) return;
+		const i = miniList.findIndex(function (m) { return m[2] === watchId; });
+		follow(miniList[md(i + by, miniList.length)][2]);
+	}
+	function zoomWatch(by) {
+		wide = Math.max(0.25, Math.min(2.5, wide * by));
+		clearTimeout(wideAt);
+		wideAt = setTimeout(sendWatch, 40); // a wheel turns many times a frame
+	}
+	/* follow whoever is under the pointer */
+	function pickWatch(x, y) {
+		const px = camX + (x - W / 2) / viewZ, py = camY + (y - H / 2) / viewZ;
+		let best = 30 / viewZ, id = 0;
+		for (const s of LIST) {
+			const st = s.draw, to = s.arm ? s.arm[1] : s.id;
+			let d = Math.hypot(st.x - px, st.y - py) - st.r;
+			for (let i = 0; i < s.pn; i += 2) { const j = (s.ph + i) & s.mask; d = Math.min(d, Math.hypot(s.px[j] - px, s.py[j] - py) - st.r); }
+			if (d < best) { best = d; id = to; }
+		}
+		if (id) follow(id);
+	}
+	let pinch = 0, tap = null;
+	function watchTouch(e) { // a tap picks a snake, two fingers zoom
+		const t = e.targetTouches;
+		if (t.length > 1) {
+			const d = Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+			if (pinch) zoomWatch(d / pinch);
+			pinch = d; tap = null;
+		} else if (e.type === 'touchstart') tap = [t[0].clientX, t[0].clientY];
+		else if (!t.length) { if (tap && e.type === 'touchend') pickWatch(tap[0], tap[1]); pinch = 0; tap = null; }
+	}
+	cv.addEventListener('wheel', function (e) { if (watching) { e.preventDefault(); zoomWatch(Math.exp(-e.deltaY * (e.deltaMode ? 0.04 : 0.0012))); } }, { passive: false });
+	cv.addEventListener('click', function (e) { if (watching) pickWatch(e.clientX, e.clientY); });
+	$('top').addEventListener('pointerdown', function (e) { const li = e.target.closest('li'); if (watching && li) follow(+li.dataset.id); });
+	$('open-watch').onclick = startWatch;
+	$('w-prev').onclick = function () { nextWatch(-1); };
+	$('w-next').onclick = function () { nextWatch(1); };
+	$('w-in').onclick = function () { zoomWatch(1.25); };
+	$('w-out').onclick = function () { zoomWatch(0.8); };
+	$('w-exit').onclick = function () { showMenu(); };
+
 	/* ---------- menus ---------- */
 
 	function showMenu() {
+		stopWatch();
+		SFX.music(false);
 		overlay('menu');
-		$('hud').hidden = true;
+		$('hud').hidden = $('sound').hidden = true;
 	}
 
 	function openBoards() { openMine('boards'); loadLeaders(); }
@@ -2727,6 +3072,10 @@
 	function renderMute() { mute.textContent = SFX.isMuted() ? 'sound off' : 'sound on'; mute.classList.toggle('off', SFX.isMuted()); }
 	mute.onclick = function () { SFX.toggle(); renderMute(); mute.blur(); };
 	renderMute();
+	const music = $('music');
+	function renderMusic() { music.textContent = SFX.isQuiet() ? 'music off' : 'music on'; music.classList.toggle('off', SFX.isQuiet()); }
+	music.onclick = function () { SFX.toggleMusic(); renderMusic(); music.blur(); };
+	renderMusic();
 
 	function renderPowerHelp() {
 		const ul = $('powers');

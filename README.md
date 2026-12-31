@@ -46,7 +46,7 @@ It runs on its own with a SQLite database and has no build step. There are no ou
     <td width="50%"><img src=".github/screenshots/stats.png" alt="Stats and leaderboard"></td>
   </tr>
   <tr>
-    <td align="center"><i>124 achievements in groups</i></td>
+    <td align="center"><i>127 achievements in groups</i></td>
     <td align="center"><i>Your stats and the leaderboards</i></td>
   </tr>
 </table>
@@ -61,11 +61,15 @@ It runs on its own with a SQLite database and has no build step. There are no ou
 - One shared arena with up to 40 snakes. Bots fill the free slots, some graze, some hunt, some run away
 - Bosses: the demon, the octopus snake, the Alaskan bull worm, the Constrictor, a ninja, Two-Face and more. They fight each other too
 - Cops that hunt players, with a wanted level that goes up for every cop you take down
-- Power-ups: magnet, speed, ghost *(pass through snakes)*, double orbs, shield *(survive one crash)*, frenzy and LSD
-- Zones that speed you up, slow you down, lag your steering, change your zoom or keep you safe, plus mines, wormholes and a black hole you can slingshot around
+- Power-ups: magnet, speed, ghost *(pass through snakes)*, double orbs, shield *(survive one crash)*, frenzy and LSD. Watch out for repel, it pushes the orbs away from you. The very rare katana cuts one snake in half
+- Zones that speed you up, slow you down, lag your steering, change your zoom, keep you safe or microwave you down to size, plus mines, wormholes and a black hole you can slingshot around while it eats everything near it and grows
+- The chicken: loose for about a minute, very fast and very hard to catch. Whoever gets it is faster for an hour or until they die
+- Party mode: every now and then the whole map lights up for half a minute
+- Observe mode: watch from the menu, follow any snake and zoom in and out
+- A techno soundtrack and sound effects synthesized in the browser, plus public domain (CC0) recordings of a [police siren](https://freesound.org/s/156869/), a [steam engine](https://freesound.org/s/645060/), a [train whistle](https://freesound.org/s/71778/) and a [microwave](https://freesound.org/s/268525/). Cops, the train, the Constrictor and the demon can be heard coming
 - A crown to steal and hold, a live top 10 and a mini-map
-- 243 looks to unlock by playing: skins, animated colors, hats, trails, death bursts and things to carry. They give no advantage
-- 124 achievements from easy to insane, three new challenges every day, and leaderboards for length, kills, traps, boss kills, time alive and the crown
+- 250 looks to unlock by playing: skins, animated colors, hats, trails, death bursts and things to carry. They give no advantage
+- 127 achievements from easy to insane, three new challenges every day, and leaderboards for length, kills, traps, boss kills, time alive and the crown
 - Guests can play right away. An account saves your stats and unlocks
 - Works on desktop, tablets and phones in either orientation, and installs to the home screen
 
@@ -77,6 +81,8 @@ It runs on its own with a SQLite database and has no build step. There are no ou
 | Boost  | hold a button              | hold the button, or a second finger       | up, W or space                        |
 | Again  | click the game over screen | tap the game over screen                  | space or enter                        |
 | Stats  |                            |                                           | F3 *(frame time and network overlay)* |
+
+In observe mode, click a snake or a name in the top 10 to follow it, or use left / right. The wheel, a pinch, up / down or + / - zoom, and escape goes back to the menu.
 
 Boosting costs length, which you drop behind you as orbs.
 

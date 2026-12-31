@@ -43,7 +43,7 @@ SLOT_WORDS = {'burst': 'death burst', 'paint': 'animated color'} # slots that ar
 # Stats columns counted from what a snake did in a life (Snake.feats and life_feats), sums but for the ones in FEATS_MAX
 FEATS = ('cops', 'demons', 'octos', 'arms', 'bulls', 'hunters', 'ninjas', 'constrictors', 'twofaces', 'revenges', 'portals', 'trips', 'mines', 'wanted', 'voids',
          'trains', 'ev8dors', 'giants', 'players', 'crowns', 'steals', 'slings', 'gems', 'pacifist', 'purist', 'life_orbs', 'splats', 'sprints', 'playtime',
-         'nice', 'blazed', 'beast', 'leet', 'spooky', 'jolly', 'fridays')
+         'nice', 'blazed', 'beast', 'leet', 'spooky', 'jolly', 'fridays', 'ouros', 'chickens', 'slices')
 
 # The ones that keep the best life instead of adding up
 FEATS_MAX = ('wanted', 'pacifist', 'purist', 'life_orbs')
@@ -277,7 +277,10 @@ UNLOCKS = {
 	          ('laurel', 'Laurel wreath', 'Lead the live top 10 50 times', least('top1', 50)),
 	          ('triplecrown', 'Triple crown', 'Hold the crown for 15 minutes', least('crown', 900)),
 	          ('burger', 'Burger', 'Eat 250,000 orbs', least('orbs', 250_000)),
-	          ('pimphat', 'Pimp hat', 'Steal the crown off 5 tails', least('steals', 5))],
+	          ('pimphat', 'Pimp hat', 'Steal the crown off 5 tails', least('steals', 5)),
+	          ('football', 'Football helmet', 'Kill 60 snakes', least('kills', 60)),
+	          ('army', 'Army helmet', 'Hit 50 land mines', least('mines', 50)),
+	          ('bow', 'Pink bow', 'Eat 15,000 orbs', least('orbs', 15_000))],
 	'trail': [('sparkle',   'Sparkle',   'Collect 50 power-ups',           least('powerups', 50)),
 	          ('glow',      'Glow',      'Complete 15 daily challenges',   least('challenges', 15)),
 	          ('flames',    'Flames',    'Reach length 2,000',             least('best', 2000)),
@@ -382,7 +385,11 @@ UNLOCKS = {
 	          ('ak47', 'AK-47', 'Kill 60 cops', least('cops', 60)),
 	          ('noodles', 'Wiggly arms', 'Play 20 lives', least('games', 20)),
 	          ('shades', 'Sunglasses', 'Lead the live top 10 2 times', least('top1', 2)),
-	          ('candycane', 'Candy cane', 'Complete 3 daily challenges', least('challenges', 3))],
+	          ('candycane', 'Candy cane', 'Complete 3 daily challenges', least('challenges', 3)),
+	          ('eyepatch', 'Eyepatch', 'Get revenge 3 times', least('revenges', 3)),
+	          ('monocle', 'Monocle', 'Hold the crown for 4 minutes', least('crown', 240)),
+	          ('mustache', 'Fancy mustache', 'Lead the live top 10 7 times', least('top1', 7)),
+	          ('glasses', 'Glasses', 'Play 35 lives', least('games', 35))],
 	'paint': [('ember', 'Ember', 'Reach length 400', least('best', 400)),
 	          ('bubblegum', 'Bubblegum', 'Play 15 lives', least('games', 15)),
 	          ('deepsea', 'Deep sea', 'Survive 7 minutes in one life', least('longest_life', 420)),
@@ -515,6 +522,9 @@ ACHIEVEMENTS = [
 	('ARENA', 3, 'Frequent Flyer', 'Go through 250 portals', least('portals', 250)),
 	('ARENA', 1, 'Gravity Assist', 'Slingshot around the black hole', least('slings', 1)),
 	('ARENA', 3, 'Rocket Scientist', 'Slingshot around the black hole 150 times', least('slings', 150)),
+	('ARENA', 4, 'OUROBOROS', 'Circle the whole map and bite your own tail', least('ouros', 1)),
+	('ARENA', 3, 'Winner Winner', 'Catch the chicken', least('chickens', 1)),
+	('ARENA', 2, 'Clean Cut', 'Slice a snake with the katana', least('slices', 1)),
 	('ARENA', 1, 'Watch Your Step', 'Hit a land mine', least('mines', 1)),
 	('ARENA', 3, 'Bomb Disposal', 'Hit 100 land mines, the hard way', least('mines', 100)),
 	('ARENA', 2, 'Train Robber', "Eat 25 of the train's gems", least('gems', 25)),

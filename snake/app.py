@@ -438,7 +438,15 @@ def handle(conn: Conn, msg) -> dict:
 		w, h = data.get('w'), data.get('h')
 		if type(w) is int and type(h) is int:
 			client.view = (max(200, min(w, game.MAX_VIEW[0])), max(200, min(h, game.MAX_VIEW[1])))
+	elif kind == 'watch': # observe mode: follow a snake (0 the leader), or stop with no id
+		sid, z = data.get('id'), data.get('z')
+		client.watch = sid if type(sid) is int else None
+		client.wsent = None
+		client.hold  = 0
+		if type(z) in (int, float) and 0 < z < 100:
+			client.wide = max(game.WATCH_ZOOM[0], min(z, game.WATCH_ZOOM[1]))
 	elif kind == 'join':
+		client.watch = None
 		return join(conn, data)
 	return None
 
@@ -642,7 +650,7 @@ def look():
 
 def raid_trigger():
 	'''Operator switch: a file /tmp/raid-<kind> (cop, demon, bullworm or octopus) starts that raid now, /tmp/raid-<kind>-off ends it. Only
-	reachable from inside the container (docker exec), never from the web. /tmp/ouroboros puts the train right behind its own tail, /tmp/blackhole opens the black hole.'''
+	reachable from inside the container (docker exec), never from the web. /tmp/ouroboros puts the train right behind its own tail, /tmp/blackhole opens the black hole, /tmp/party starts party mode.'''
 
 	for kind in game.RAIDS:
 		for on in (True, False):
@@ -666,6 +674,12 @@ def raid_trigger():
 			pass
 		if not ARENA.pit:
 			ARENA.open_pit()
+	if os.path.exists('/tmp/party'):
+		try:
+			os.remove('/tmp/party')
+		except OSError:
+			pass
+		ARENA.throw_party(True)
 
 
 def loop():
