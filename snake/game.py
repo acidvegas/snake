@@ -960,7 +960,7 @@ class Arena:
 			if o is s or o in skip or not o.alive or o.ghost or (s.host is not None and o.host == s.host) or (train and o.persona) or o.persona == 'chicken': # the chicken hurts nobody
 				continue
 			if (o.x - s.x) ** 2 + (o.y - s.y) ** 2 < (r + o.r) ** 2 * 0.8:
-				if o.score >= s.score or o.persona == 'demon' or (o.persona == 'bullworm' and s.score < BULL_KILL): # longer survives, equal both die, the demon always wins, and the bull worm unless you're huge
+				if int(o.score) >= int(s.score) or o.persona == 'demon' or (o.persona == 'bullworm' and s.score < BULL_KILL): # longer survives, the same length on screen both die, the demon always wins, and the bull worm unless you're huge
 					return o
 				skip = skip + (o,) # we win this head-on, its neck can't kill us
 		x, y   = s.x, s.y
@@ -1958,6 +1958,9 @@ class Arena:
 						s.ang = s.want = math.atan2(-s.y, -s.x)
 					continue
 				dead.append((s, k or None))
+		for s, k in dead:
+			if k and (k, s) in dead and int(s.score) == int(k.score) and (s.x - k.x) ** 2 + (s.y - k.y) ** 2 < (s.r + k.r) ** 2 * 0.8: # a head-on tie takes both
+				s.feat('kisses')
 		for s, k in dead:
 			octo = s is self.octo
 			self.kill(s, k)

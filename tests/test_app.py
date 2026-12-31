@@ -1359,6 +1359,20 @@ class TestArenaExtras(unittest.TestCase):
 				for o in self.a.zones[i + 1:]:
 					self.assertGreater(math.hypot(z[1] - o[1], z[2] - o[2]), z[3] + o[3])
 
+	def test_a_head_on_tie_kills_both_and_counts_as_a_kiss(self):
+		for mine, theirs, both in ((200.9, 200.1, True), (201.0, 200.9, False)): # the length on screen decides
+			a, b = self.player(mine), self.player(theirs)
+			for i, s in enumerate((a, b)):
+				for o in [o for o in self.a.snakes.values() if o not in (a, b)]:
+					self.a.kill(o, None, burst=False)
+				s.fx, s.ang, s.want = {}, math.pi * i, math.pi * i
+				s.x, s.y = 1500.0 + i * 20, 1500.0
+			self.a.zones, self.a.mines, self.a.hole, self.a.pit, self.a.octo = [], {}, None, None, None
+			self.a.step()
+			self.assertEqual((a.alive, b.alive), (not both, False))
+			self.assertEqual((a.feats.get('kisses', 0), b.feats.get('kisses', 0)), (int(both), int(both)))
+			self.a.kill(a, None, burst=False)
+
 	def test_safe_zone_protects_your_head(self):
 		s = self.player(50)
 		o = next(b for b in self.a.snakes.values() if b is not s and b.persona not in game.RAIDS and len(b.body) > 3)

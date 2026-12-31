@@ -46,7 +46,7 @@ It runs on its own with a SQLite database and has no build step. There are no ou
     <td width="50%"><img src=".github/screenshots/stats.png" alt="Stats and leaderboard"></td>
   </tr>
   <tr>
-    <td align="center"><i>127 achievements in groups</i></td>
+    <td align="center"><i>128 achievements in groups</i></td>
     <td align="center"><i>Your stats and the leaderboards</i></td>
   </tr>
 </table>
@@ -68,8 +68,8 @@ It runs on its own with a SQLite database and has no build step. There are no ou
 - Observe mode: watch from the menu, follow any snake and zoom in and out
 - A techno soundtrack and sound effects synthesized in the browser, plus public domain (CC0) recordings of a [police siren](https://freesound.org/s/156869/), a [steam engine](https://freesound.org/s/645060/), a [train whistle](https://freesound.org/s/71778/) and a [microwave](https://freesound.org/s/268525/). Cops, the train, the Constrictor and the demon can be heard coming
 - A crown to steal and hold, a live top 10 and a mini-map
-- 250 looks to unlock by playing: skins, animated colors, hats, trails, death bursts and things to carry. They give no advantage
-- 127 achievements from easy to insane, three new challenges every day, and leaderboards for length, kills, traps, boss kills, time alive and the crown
+- 251 looks to unlock by playing: skins, animated colors, hats, trails, death bursts and things to carry. They give no advantage
+- 128 achievements from easy to insane, three new challenges every day, and leaderboards for length, kills, traps, boss kills, time alive and the crown
 - Guests can play right away. An account saves your stats and unlocks
 - Works on desktop, tablets and phones in either orientation, and installs to the home screen
 

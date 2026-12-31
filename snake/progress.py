@@ -43,7 +43,7 @@ SLOT_WORDS = {'burst': 'death burst', 'paint': 'animated color'} # slots that ar
 # Stats columns counted from what a snake did in a life (Snake.feats and life_feats), sums but for the ones in FEATS_MAX
 FEATS = ('cops', 'demons', 'octos', 'arms', 'bulls', 'hunters', 'ninjas', 'constrictors', 'twofaces', 'revenges', 'portals', 'trips', 'mines', 'wanted', 'voids',
          'trains', 'ev8dors', 'giants', 'players', 'crowns', 'steals', 'slings', 'gems', 'pacifist', 'purist', 'life_orbs', 'splats', 'sprints', 'playtime',
-         'nice', 'blazed', 'beast', 'leet', 'spooky', 'jolly', 'fridays', 'ouros', 'chickens', 'slices')
+         'nice', 'blazed', 'beast', 'leet', 'spooky', 'jolly', 'fridays', 'ouros', 'chickens', 'slices', 'kisses')
 
 # The ones that keep the best life instead of adding up
 FEATS_MAX = ('wanted', 'pacifist', 'purist', 'life_orbs')
@@ -389,7 +389,8 @@ UNLOCKS = {
 	          ('eyepatch', 'Eyepatch', 'Get revenge 3 times', least('revenges', 3)),
 	          ('monocle', 'Monocle', 'Hold the crown for 4 minutes', least('crown', 240)),
 	          ('mustache', 'Fancy mustache', 'Lead the live top 10 7 times', least('top1', 7)),
-	          ('glasses', 'Glasses', 'Play 35 lives', least('games', 35))],
+	          ('glasses', 'Glasses', 'Play 35 lives', least('games', 35)),
+	          ('lips', 'Kissy lips', 'Crash head-on with a snake of your exact length, so you both die', least('kisses', 1))],
 	'paint': [('ember', 'Ember', 'Reach length 400', least('best', 400)),
 	          ('bubblegum', 'Bubblegum', 'Play 15 lives', least('games', 15)),
 	          ('deepsea', 'Deep sea', 'Survive 7 minutes in one life', least('longest_life', 420)),
@@ -523,6 +524,7 @@ ACHIEVEMENTS = [
 	('ARENA', 1, 'Gravity Assist', 'Slingshot around the black hole', least('slings', 1)),
 	('ARENA', 3, 'Rocket Scientist', 'Slingshot around the black hole 150 times', least('slings', 150)),
 	('ARENA', 4, 'OUROBOROS', 'Circle the whole map and bite your own tail', least('ouros', 1)),
+	('ARENA', 4, 'Kiss The Snake', 'Crash head-on with a snake of your exact length, so you both die', least('kisses', 1)),
 	('ARENA', 3, 'Winner Winner', 'Catch the chicken', least('chickens', 1)),
 	('ARENA', 2, 'Clean Cut', 'Slice a snake with the katana', least('slices', 1)),
 	('ARENA', 1, 'Watch Your Step', 'Hit a land mine', least('mines', 1)),
