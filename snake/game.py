@@ -12,6 +12,7 @@ import time
 
 from array import array
 from collections import deque
+from itertools import islice
 from operator import itemgetter
 
 
@@ -100,9 +101,10 @@ REPEL_REACH  = 900  # how far from the head repel pushes orbs away, about a scre
 REPEL_PUSH   = 700  # units per second it pushes the ones right at the head
 GRACE        = 1.5  # seconds a popped shield keeps protecting
 ZOOM_EASE    = 0.8  # seconds for the camera zoom to ease most of the way, the client uses the same
-TRAIN_RING   = ARENA_R - 258 # radius of the lap a grown train rides
+TRAIN_GAP    = 20    # space between the train's side and the wall
+TRAIN_LEAN   = 110   # how far off its track it leans for an orb
+TRAIN_RING   = ARENA_R - 36 - TRAIN_GAP # radius of the lap a grown train rides, the client has the same
 LAP_SCORE    = (math.tau * TRAIN_RING / SEG) ** (1 / 0.82) # length at which its body goes all the way around, see Snake.points
-LAP_TICKS    = 60 * 60 * TICK_RATE # it gets there in an hour at the latest, sooner if it eats well
 OURO_TICKS   = 9 * TICK_RATE # how long the arena holds still while the train eats its own tail, the client's show is as long
 OURO_WIDE    = ARENA_R * 0.7 # a player's own ouroboros counts when the whole loop stays this far from the middle
 GEMS         = 4      # kinds of gem, sent as the colors after COLORS
@@ -230,7 +232,6 @@ class Snake:
 		self.held      = None  # demon: (snake id, x, y) of the closed ring around its head and the ring's middle
 		self.host      = None  # octopus and its arms: the octopus's snake id
 		self.arm       = 0     # arm: which of the eight
-		self.since     = 0     # train: tick it set off
 		self.body      = deque()
 		for i in range(self.points() + 1):
 			self.body.append((x - math.cos(ang) * SEG * (i + 1), y - math.sin(ang) * SEG * (i + 1)))
@@ -419,7 +420,7 @@ class Arena:
 				boost = s.score > 40 and (self.tick // 40 + s.id) % 4 == 0
 			boost = boost or 'speed' in s.fx
 		# stay inside the arena
-		if dist > ARENA_R - (60 + r * 2 if s.persona == 'train' else 350 + r * 4):
+		if s.persona != 'train' and dist > ARENA_R - (350 + r * 4):
 			back = math.atan2(-s.y, -s.x)
 			if abs(angle_diff(s.ang, back)) > 1.2:
 				want = back
@@ -565,7 +566,7 @@ class Arena:
 					for iy in range(int((y - m) // size), int((y + m) // size) + 1):
 						taken.add((ix, iy))
 		heads = [(o.x, o.y, math.cos(o.ang) * v, math.sin(o.ang) * v, o.r + s.r + 14) for o in self.near_heads(s.x, s.y, 3) if fear(o) and o.alive and o is not self.octo and math.hypot(o.x - s.x, o.y - s.y) < 750 for v in ((BOOST_SPEED if o.boosting else SPEED) * DT,)]
-		edge  = (ARENA_R - s.r * 2 - 30) ** 2
+		edge  = (ARENA_R - (s.r + 6 if train else s.r * 2 + 30)) ** 2
 		octo  = None if train else self.octo
 		if train and not taken and not heads:
 			return want, hunting
@@ -793,24 +794,27 @@ class Arena:
 		return math.atan2(s.mark[1] + math.sin(a) * r - s.y, s.mark[0] + math.cos(a) * r - s.x), fast
 
 	def think_train(self, s: Snake):
-		'''The train: cruise around the arena close to the edge, grabbing what lies along it, until it is long enough to reach its own tail.'''
+		'''The train: ride around the arena right along the wall, leaning in for the orbs beside its track, until it has eaten enough to reach its own tail.'''
 
-		s.score = max(s.score, LAP_SCORE * (self.tick - s.since) / LAP_TICKS)
 		dist = math.hypot(s.x, s.y)
-		ring = ARENA_R - 150 - s.r * 3
+		ring = ARENA_R - s.r - TRAIN_GAP
 		theta = math.atan2(s.y, s.x)
 		way   = self.detour(s, theta, ring)
 		if way is not None:
 			return way, False
 		if dist < ring - 600:
 			return theta + random.uniform(-0.3, 0.3), False
+		tx, ty = s.body[-1]
+		tail   = math.atan2(ty - s.y, tx - s.x)
+		if len(s.body) * SEG > ARENA_R * 5 and math.hypot(tx - s.x, ty - s.y) < 600 and abs(angle_diff(s.ang, tail)) < 1:
+			return tail, False
 		orb = self.orbs.get(s.target)
 		if orb is None or random.random() < 0.1:
 			s.target = self.best_orb(s)
 			orb = self.orbs.get(s.target)
-		if orb and s.score < LAP_SCORE * 0.75 and abs(math.hypot(orb[0], orb[1]) - ring) < 100 and abs(angle_diff(s.ang, math.atan2(orb[1] - s.y, orb[0] - s.x))) < 1:
+		if orb and abs(angle_diff(s.ang, math.atan2(orb[1] - s.y, orb[0] - s.x))) < 1:
 			return math.atan2(orb[1] - s.y, orb[0] - s.x), False
-		return theta + math.pi / 2 + max(-0.8, min(0.8, (dist - ring) / 300)), False
+		return theta + math.pi / 2 + max(-0.8, min(0.8, (dist - ring) / 150)), False
 
 	def detour(self, s: Snake, theta: float, ring: float):
 		'''The train's way around players lying across its track: the heading that leaves the track the least and is clear of them, None when the track is.'''
@@ -836,6 +840,7 @@ class Arena:
 
 		best = None
 		top  = 0
+		low, high = (ARENA_R - s.r - TRAIN_GAP - TRAIN_LEAN, ARENA_R - 50) if s.persona == 'train' else (0, ARENA_R - 200)
 		cx, cy = int(s.x // ORB_GRID), int(s.y // ORB_GRID)
 		for gx in range(cx - 1, cx + 2):
 			for gy in range(cy - 1, cy + 2):
@@ -844,7 +849,7 @@ class Arena:
 					d = math.hypot(o[0] - s.x, o[1] - s.y) + 20
 					a = abs(angle_diff(s.ang, math.atan2(o[1] - s.y, o[0] - s.x)))
 					v = o[2] / (d * (1 + a))
-					if v > top and math.hypot(o[0], o[1]) < ARENA_R - (90 if s.persona == 'train' else 200) and self.reachable(s, o[0], o[1]):
+					if v > top and low <= math.hypot(o[0], o[1]) < high and self.reachable(s, o[0], o[1]):
 						top  = v
 						best = oid
 		return best
@@ -1319,7 +1324,6 @@ class Arena:
 		if persona:
 			s.score = float({'cop': 70, 'demon': 220, 'ev8dor': random.uniform(30, 90), 'bullworm': BULL_LEN, 'huntworm': HUNT_LEN, 'octopus': OCTO_LEN, 'ninja': 80, 'constrictor': 300, 'twoface': 250, 'train': START_SCORE, 'chicken': START_SCORE}.get(persona) or random.choice((START_SCORE, START_SCORE, random.uniform(15, 60), random.uniform(40, 220))))
 			s.best  = int(s.score)
-			s.since = self.tick
 			s.look  = CHICKEN_LOOK if persona == 'chicken' else None
 			s.body.clear()
 			for i in range(4): # the rest grows out behind it as it moves, so a long one never lands on top of anybody
@@ -1685,16 +1689,14 @@ class Arena:
 	def caught(self, s: Snake) -> bool:
 		'''True when the train has gone all the way around and reached its own tail.'''
 
-		tx, ty = s.body[-1]
-		ln     = len(s.body) * SEG
-		return ln > ARENA_R * 5 and (math.hypot(tx - s.x, ty - s.y) < s.r * 2.5 or ln > math.tau * ARENA_R * 0.97)
+		return len(s.body) * SEG > ARENA_R * 5 and any(math.hypot(x - s.x, y - s.y) < s.r * 2.5 for x, y in islice(reversed(s.body), 60)) # the last stretch of it, the head can come in from the side
 
 	def ouroboros(self, s: Snake):
 		'''The train bit its own tail: hold the arena still while everyone watches it turn into gems.'''
 
 		gems = []
 		for x, y in list(s.body)[::-GEM_EVERY]:
-			k = 1 - random.uniform(-30, 420) / TRAIN_RING # mostly inward, clear of the edge
+			k = 1 - random.uniform(170, 620) / TRAIN_RING # inward, clear of the edge
 			gems += (round(x * k), round(y * k), len(COLORS) + random.randrange(GEMS))
 		self.ouro = [OURO_TICKS, s.id, gems]
 

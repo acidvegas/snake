@@ -29,7 +29,7 @@
 	const POWER_COLORS = { magnet: '#ff5c8a', speed: '#ffd23f', ghost: '#b9a8ff', double: '#5ce065', shield: '#3ec7ff', frenzy: '#ff9b3d', lsd: '#d13cff', rush: '#2fe0c0', repel: '#e0362c', katana: '#3a4668', drumstick: '#f58a1f' };
 	const POWER_HELP = { magnet: 'pulls in far-away orbs', speed: 'free boost', ghost: 'pass through snakes', double: 'orbs worth 2x', shield: 'survive one crash', frenzy: 'orb burst around you', lsd: 'everything gets weird', rush: 'from the gems the train leaves: everything faster, boost for free', repel: 'a bad one: pushes the orbs away from you', katana: 'very rare, 5 seconds, one cut: run into the side of a snake and slice the rest of it off. not on bosses', drumstick: 'what the chicken drops: 5% faster, 10% on a boost, for an hour or until you die' };
 	const GEMS = ['#ff2f5e', '#1fe07a', '#3f8cff', '#e6f4ff'], RUSH = 1.35, SLING = 1.8, SLING_FROM = 1.5, PIT_SPIN = 0.6; // gem colors (sent as the ones after COLORS) and how much faster they make you
-	const TRAIN_RING = ARENA_R - 258;
+	const TRAIN_RING = ARENA_R - 56;
 	const CHICKEN_SPEED = 520, DRUMSTICK = [1.05, 1.1]; // same as the server
 	let watching = false, watchId = 0, wide = 1, wideAt = 0; // observe mode: who the camera follows, and your own zoom on top
 	let ouro = null; // while the train eats its own tail and the arena holds still: { id, t0, k, gems: [x, y, color, ...] from the tail up }

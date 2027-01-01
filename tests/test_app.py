@@ -634,6 +634,34 @@ class TestTrain(unittest.TestCase):
 		self.assertIsNotNone(a.pit) # it tore open the black hole
 		self.assertNotIn(b'"ou":[', a.view(c))
 
+	def test_grows_only_by_eating(self):
+		a = game.Arena()
+		t = a.spawn('choo', None, 'train')
+		a.tick += 60 * 60 * game.TICK_RATE
+		a.think_train(t)
+		self.assertEqual(t.score, game.START_SCORE)
+
+	def test_length_alone_is_no_ouroboros(self):
+		a, t = self.a, self.train
+		self.assertFalse(a.caught(t))
+		t.body.extend([(0.0, 0.0)] * 200)
+		self.assertFalse(a.caught(t))
+		t.body.append((t.x, t.y))
+		self.assertTrue(a.caught(t))
+
+	def test_rides_along_the_wall(self):
+		a = game.Arena()
+		t = a.spawn('choo', None, 'train')
+		for _ in range(60 * game.TICK_RATE):
+			a.step()
+		gaps = []
+		for _ in range(60 * game.TICK_RATE):
+			a.step()
+			gaps.append(game.ARENA_R - math.hypot(t.x, t.y) - t.r)
+		self.assertTrue(t.alive)
+		self.assertLess(max(gaps), game.TRAIN_GAP + game.TRAIN_LEAN + 20)
+		self.assertGreater(min(gaps), 0)
+
 	def test_fresh_train_after_the_gems(self):
 		a = self.a
 		self.bite()
